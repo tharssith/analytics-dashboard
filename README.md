@@ -1,36 +1,118 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Cairn
 
-## Getting Started
+**Truth-seeking analytics for any spreadsheet.**
 
-First, run the development server:
+Cairn turns a CSV or Excel file into a dashboard you can defend. It monitors KPIs, diagnoses variance, forecasts the next periods, and names the rows that actually move the number — so a chart is never just a vibe.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+**Live demo:** [analytics-dashboard-pearl-pi.vercel.app](https://analytics-dashboard-pearl-pi.vercel.app)
+
+---
+
+## Why I built it
+
+Most analytics tools stop at a chart. The hard part is what comes after:
+
+- Is this number real?
+- Which rows drive it?
+- What happens if those rows are wrong?
+
+Cairn is a full-stack product for that moment. Upload workforce, sales, finance, or operations data. Same path. Per-account persistence on Neon. No warehouse required.
+
+---
+
+## What it does
+
+| Surface | What you get |
+| --- | --- |
+| **Dashboard** | KPI tiles, 6-month forecast, what-if sliders, and “Ask the data” |
+| **Analysis workspace** | Power BI / Tableau-style shelves (columns, values, color, filters) |
+| **Upload / editor** | CSV and Excel ingest, column mapping, flagged cells, AI prepare, spreadsheet editor |
+
+### Unique to Cairn
+
+- **Row-level provenance** — Click a KPI. See source rows vs rows used, flagged values, and the swing rows that move the number the most.
+- **Second opinion** — A falsifiable claim on the visual: the story holds, or it reverses if you exclude a few rows.
+- **Contradiction watch** — Save a claim. The next upload rechecks it and tells you if last week’s driver is no longer true.
+- **Decision brief** — One-page export with what changed, which rows, and claim status (Excel, PowerPoint, PDF).
+
+---
+
+## Stack
+
+| Layer | Choice |
+| --- | --- |
+| App | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4 |
+| Charts | Recharts |
+| Auth | Neon Auth (Better Auth) |
+| Database | Neon (Lakebase Postgres), `@neondatabase/serverless` |
+| AI | Optional xAI Grok panel — answers only from the filtered rows in front of you |
+| Files | Papa Parse, SheetJS |
+| Export | jsPDF, PptxGenJS, html2canvas |
+| Hosting | Vercel |
+
+---
+
+## How data is stored
+
+Each signed-in user has isolated data. Logout does not wipe it.
+
+- `hr_records` — KPI rows (seed HR data on first login)
+- `user_datasets` — uploaded CSV / Excel
+- `dataset_claims` — saved claims for contradiction watch
+- `user_upload_drafts` — unfinished spreadsheet work
+
+Delete is explicit: **Upload → Delete saved data**.
+
+---
+
+## Architecture
+
+```
+Browser  →  Next.js routes  →  Neon Auth session
+                           →  Neon Postgres (per user_id)
+                           →  optional xAI Grok (QA only)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Protected app: `/dashboard`, `/analytics`, `/upload`
+- Public home: `/`
+- APIs: `/api/dataset`, `/api/records`, `/api/claims`, `/api/qa`, `/api/upload-draft`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Local setup
 
-## Learn More
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Required in `.env.local`:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+DATABASE_URL=
+NEON_AUTH_BASE_URL=
+NEON_AUTH_COOKIE_SECRET=
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Optional:
 
-## Deploy on Vercel
+```
+GROK_API_KEY=        # or XAI_API_KEY — enables Ask the data
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## LinkedIn project copy
+
+**Title:** Cairn — Truth-Seeking Analytics Dashboard
+
+**Description (paste this):**
+
+Built Cairn, a full-stack analytics product that turns any CSV/Excel file into a defendable dashboard. Operators can monitor KPIs, diagnose variance, and forecast — then click a number to see the exact rows that made it, test whether the story reverses if those rows are wrong, and export a one-page decision brief. Next.js 16, React 19, TypeScript, Neon Postgres + Auth, Vercel. Features include row-level provenance, falsifiable second opinions, contradiction watch across uploads, and per-account persistence.
+
+**Skills:** Next.js, React, TypeScript, PostgreSQL, Neon, Vercel, Data Visualization, Product Engineering, AI Integration
+
+**Project URL:** https://analytics-dashboard-pearl-pi.vercel.app
+
+**Repo:** https://github.com/tharssith/analytics-dashboard
