@@ -1,13 +1,18 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import { memo } from "react";
 import { ChevronDown } from "lucide-react";
-import { Line, LineChart, ResponsiveContainer } from "recharts";
 import { LogoMark } from "@/components/brand/Logo";
 import { CountUp } from "@/components/motion/CountUp";
 import { StatusDot } from "@/components/ui/StatusDot";
 import { useChartPalette } from "@/lib/theme-colors";
-import { useReducedMotion } from "@/lib/motion";
 import type { KpiTileModel, RagStatus } from "@/lib/types";
+
+const KpiSpark = dynamic(
+  () => import("@/components/monitor/KpiSpark").then((mod) => ({ default: mod.KpiSpark })),
+  { ssr: false, loading: () => <div className="h-full w-full" /> },
+);
 
 const STROKE_KEY: Record<RagStatus | "neutral", keyof ReturnType<typeof useChartPalette>> = {
   green: "good",
@@ -16,7 +21,7 @@ const STROKE_KEY: Record<RagStatus | "neutral", keyof ReturnType<typeof useChart
   neutral: "muted",
 };
 
-export function KpiTile({
+export const KpiTile = memo(function KpiTile({
   tile,
   expanded,
   onToggle,
@@ -30,7 +35,6 @@ export function KpiTile({
   sourceRowCount?: number;
 }) {
   const palette = useChartPalette();
-  const reduced = useReducedMotion();
   const stroke = palette[STROKE_KEY[tile.status]];
   const deltaClass =
     tile.status === "green"
@@ -41,8 +45,13 @@ export function KpiTile({
           ? "text-warn"
           : "text-muted";
 
-  const body = (
-    <>
+  return (
+    <button
+      type="button"
+      className="btn-press flex w-full min-w-0 flex-col gap-3 p-0 text-left"
+      onClick={onToggle}
+      aria-expanded={expanded}
+    >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2">
           <StatusDot status={tile.status} />
@@ -67,20 +76,7 @@ export function KpiTile({
       </div>
 
       <div className="h-10 min-w-0 rounded-lg bg-track/60">
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={tile.sparkline} margin={{ top: 8, right: 8, left: 8, bottom: 8 }}>
-            <Line
-              type="monotone"
-              dataKey="value"
-              stroke={stroke}
-              strokeWidth={1.5}
-              dot={false}
-              isAnimationActive={!reduced}
-              animationDuration={700}
-              animationEasing="ease-out"
-            />
-          </LineChart>
-        </ResponsiveContainer>
+        <KpiSpark data={tile.sparkline} stroke={stroke} />
       </div>
 
       {usedRowCount != null && sourceRowCount != null ? (
@@ -91,17 +87,6 @@ export function KpiTile({
           </span>
         </div>
       ) : null}
-    </>
-  );
-
-  return (
-    <button
-      type="button"
-      className="btn-press flex w-full min-w-0 flex-col gap-3 p-0 text-left"
-      onClick={onToggle}
-      aria-expanded={expanded}
-    >
-      {body}
     </button>
   );
-}
+});

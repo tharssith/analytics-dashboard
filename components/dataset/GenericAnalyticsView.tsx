@@ -1,14 +1,30 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { KpiTile } from "@/components/monitor/KpiTile";
-import { GenericBreakdownChart, GenericTrendChart } from "@/components/dataset/GenericCharts";
 import { Card } from "@/components/ui/Card";
+import { ChartSkeleton } from "@/components/ui/PageSkeleton";
 import { ContradictionWatchCard, SecondOpinionCard, ProvenancePanel } from "@/components/provenance/ProvenancePanel";
 import { KIND_LABELS, computeGenericAnalytics, type StoredDataset } from "@/lib/dataset";
 import type { RawCsvRow } from "@/lib/csv";
 import { useFilters } from "@/lib/filters-context";
 import { filterKeyOf, genericMetricProvenance } from "@/lib/provenance";
+
+const GenericTrendChart = dynamic(
+  () =>
+    import("@/components/dataset/GenericCharts").then((mod) => ({
+      default: mod.GenericTrendChart,
+    })),
+  { ssr: false, loading: () => <ChartSkeleton /> },
+);
+const GenericBreakdownChart = dynamic(
+  () =>
+    import("@/components/dataset/GenericCharts").then((mod) => ({
+      default: mod.GenericBreakdownChart,
+    })),
+  { ssr: false, loading: () => <ChartSkeleton className="h-72" /> },
+);
 
 export function GenericAnalyticsView({
   dataset,

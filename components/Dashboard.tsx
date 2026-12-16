@@ -1,16 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Pencil, Upload } from "lucide-react";
-import { DiagnosePanel } from "@/components/diagnose/DiagnosePanel";
 import { FilterBar, toolbarButtonClass } from "@/components/filters/FilterBar";
 import { KpiTile } from "@/components/monitor/KpiTile";
-import { ForecastChart } from "@/components/predict/ForecastChart";
 import { WhatIfSlider } from "@/components/predict/WhatIfSlider";
-import { QaPanel } from "@/components/qa/QaPanel";
 import { GenericAnalyticsView } from "@/components/dataset/GenericAnalyticsView";
 import { Card } from "@/components/ui/Card";
+import { ChartSkeleton } from "@/components/ui/PageSkeleton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { StatusChangeToast } from "@/components/ui/StatusChangeToast";
 import {
@@ -25,6 +24,26 @@ import { useFilters } from "@/lib/filters-context";
 import { computeKpis } from "@/lib/kpis";
 import type { KpiId } from "@/lib/types";
 import { filterKeyOf, hrKpiProvenance } from "@/lib/provenance";
+
+const ForecastChart = dynamic(
+  () =>
+    import("@/components/predict/ForecastChart").then((mod) => ({
+      default: mod.ForecastChart,
+    })),
+  { ssr: false, loading: () => <ChartSkeleton /> },
+);
+const DiagnosePanel = dynamic(
+  () =>
+    import("@/components/diagnose/DiagnosePanel").then((mod) => ({
+      default: mod.DiagnosePanel,
+    })),
+  { ssr: false, loading: () => <Skeleton className="h-40 w-full" /> },
+);
+const QaPanel = dynamic(
+  () =>
+    import("@/components/qa/QaPanel").then((mod) => ({ default: mod.QaPanel })),
+  { ssr: false, loading: () => null },
+);
 
 function DashboardSkeleton() {
   return (
@@ -62,7 +81,7 @@ function DashboardBody({ qaConfigured }: { qaConfigured: boolean }) {
     filters,
   } = useFilters();
   const [expanded, setExpanded] = useState<KpiId | "forecast" | null>(null);
-  const [bonusPct, setBonusPct] = useState(0);
+  const deferredRecords = useDeferredValue(records);
   const key = filterKeyOf(filters);
   const stagger = true;
 
@@ -72,14 +91,14 @@ function DashboardBody({ qaConfigured }: { qaConfigured: boolean }) {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
 
-  const kpis = useMemo(() => computeKpis(records), [records]);
+  const kpis = useMemo(() => computeKpis(deferredRecords), [deferredRecords]);
   const diagnoses = useMemo(() => {
     const next: Partial<Record<KpiId, ReturnType<typeof diagnoseKpi>>> = {};
     for (const tile of kpis.tiles) {
-      if (tile.expandable) next[tile.id as KpiId] = diagnoseKpi(tile.id as KpiId, records);
+      if (tile.expandable) next[tile.id as KpiId] = diagnoseKpi(tile.id as KpiId, deferredRecords);
     }
     return next;
-  }, [kpis.tiles, records]);
+  }, [kpis.tiles, deferredRecords]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-x-hidden bg-background xl:flex-row">
@@ -136,18 +155,22 @@ function DashboardBody({ qaConfigured }: { qaConfigured: boolean }) {
             <div id="monitor" className="scroll-mt-20 grid grid-cols-12 gap-4">
               {kpis.tiles.map((tile, index) => {
                 const isOpen = expanded === tile.id;
-                const model = diagnoses[tile.id as KpiId] ?? null;
-                const provenance = hrKpiProvenance(
-                  records,
-                  sourceRecords,
-                  tile.id as KpiId,
-                  key,
-                );
+                const model = isOpen ? diagnoses[tile.id as KpiId] ?? null : null;
+                const provenance = isOpen
+                  ? hrKpiProvenance(
+                      records,
+                      sourceRecords,
+                      tile.id as KpiId,
+                      key,
+                    )
+                  : null;
                 return (
                   <Card
                     key={tile.id}
                     className={`overflow-hidden p-5 ${stagger ? "card-enter" : ""} ${
-                      isOpen ? "col-span-12" : "col-span-12 sm:col-span-6 xl:col-span-3"
+                      isOpen
+                        ? "col-span-12"
+                        : "col-span-12 min-h-[168px] sm:col-span-6 xl:col-span-3"
                     }`}
                     style={{ animationDelay: stagger ? `${index * 40}ms` : undefined }}
                   >
@@ -171,7 +194,7 @@ function DashboardBody({ qaConfigured }: { qaConfigured: boolean }) {
               })}
             </div>
 
-            <div id="forecast" className="mt-6 scroll-mt-20 grid grid-cols-12 gap-4">
+            <div id="forecast" className="cv-auto mt-6 scroll-mt-20 grid grid-cols-12 gap-4">
               <div className="col-span-12 lg:col-span-8">
                 <ForecastChart
                   series={kpis.series}
@@ -190,15 +213,11 @@ function DashboardBody({ qaConfigured }: { qaConfigured: boolean }) {
                 ) : null}
               </div>
               <div className="col-span-12 lg:col-span-4">
-                <WhatIfSlider
-                  latest={kpis.latest}
-                  bonusPct={bonusPct}
-                  onChange={setBonusPct}
-                />
+                <WhatIfSlider latest={kpis.latest} />
               </div>
             </div>
 
-            <div id="prove" className="mt-6 scroll-mt-20 grid grid-cols-12 gap-4">
+            <div id="prove" className="cv-auto mt-6 scroll-mt-20 grid grid-cols-12 gap-4">
               <div className="col-span-12 lg:col-span-8">
                 <SecondOpinionCard
                   provenance={hrKpiProvenance(
@@ -217,7 +236,7 @@ function DashboardBody({ qaConfigured }: { qaConfigured: boolean }) {
         )}
       </div>
 
-      <QaPanel configured={qaConfigured} />
+      {qaConfigured ? <QaPanel configured /> : null}
       <StatusChangeToast />
     </div>
   );

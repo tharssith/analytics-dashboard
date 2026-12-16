@@ -1,39 +1,22 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { Logo } from "@/components/brand/Logo";
+import { LoggedInRedirect } from "@/components/auth/LoggedInRedirect";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
-import { auth } from "@/lib/auth/server";
 import { isNeonAuthConfigured } from "@/lib/auth/env";
+import { Skeleton } from "@/components/ui/Skeleton";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
 export const metadata = {
   title: "Sign in",
 };
 
-export default async function LoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ next?: string }>;
-}) {
-  const params = await searchParams;
-  const next =
-    params.next?.startsWith("/") && !params.next.startsWith("//")
-      ? params.next
-      : "/dashboard";
-
-  if (isNeonAuthConfigured()) {
-    try {
-      const { data: session } = await auth.getSession();
-      if (session?.user) redirect(next);
-    } catch {
-      // Show the form if session lookup fails.
-    }
-  }
-
+export default function LoginPage() {
   return (
     <main className="flex h-screen flex-col items-center justify-center overflow-hidden bg-background px-6">
+      <LoggedInRedirect />
       <div className="absolute right-4 top-4">
         <ThemeToggle />
       </div>
@@ -52,7 +35,9 @@ export default async function LoginPage({
           Add NEON_AUTH_BASE_URL and NEON_AUTH_COOKIE_SECRET, then reload.
         </p>
       ) : (
-        <LoginForm next={next} />
+        <Suspense fallback={<Skeleton className="mt-8 h-48 w-full max-w-sm" />}>
+          <LoginForm />
+        </Suspense>
       )}
     </main>
   );

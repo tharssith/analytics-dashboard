@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { ThemeColor } from "@/components/theme/ThemeColor";
@@ -54,6 +55,7 @@ export default function RootLayout({
         <ThemeProvider>
           <ThemeColor />
           {children}
+          <SpeedInsights />
         </ThemeProvider>
       </body>
     </html>

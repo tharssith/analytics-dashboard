@@ -73,15 +73,16 @@ export async function saveClaim(
       insert into public.dataset_claims (user_id, payload)
       values (${userId}, ${JSON.stringify(claim)}::jsonb)
     `;
-    const extras = (await sql`
-      select id from public.dataset_claims
+    await sql`
+      delete from public.dataset_claims
       where user_id = ${userId}
-      order by created_at desc
-      offset ${CLAIM_CAP}
-    `) as Array<{ id: string }>;
-    for (const extra of extras) {
-      await sql`delete from public.dataset_claims where id = ${extra.id}`;
-    }
+        and id in (
+          select id from public.dataset_claims
+          where user_id = ${userId}
+          order by created_at desc
+          offset ${CLAIM_CAP}
+        )
+    `;
     return { claim, error: null };
   } catch (error) {
     return { claim: null, error: publicError(error) };
@@ -99,8 +100,10 @@ export async function recheckClaims(): Promise<{ checks: ClaimCheck[]; error: st
   if (listed.error) return { checks: [], error: listed.error };
   if (listed.claims.length === 0) return { checks: [], error: null };
 
-  const stored = await getStoredDataset();
-  const loaded = await getOrSeedHrRecords();
+  const [stored, loaded] = await Promise.all([
+    getStoredDataset(),
+    getOrSeedHrRecords(),
+  ]);
   const dataset = stored.dataset;
   const isHr = !dataset || dataset.kind === "hr";
 

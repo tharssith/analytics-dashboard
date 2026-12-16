@@ -1,5 +1,7 @@
+import { revalidateTag, unstable_cache } from "next/cache";
 import { cloneRecords, dataset } from "@/lib/data";
 import { requireUserId } from "@/lib/auth-user";
+import { hrCacheTag } from "@/lib/cache-tags";
 import { getSql, isNeonConfigured } from "@/lib/db";
 import type { HrRecord } from "@/lib/types";
 
@@ -69,10 +71,29 @@ function publicError(error: unknown): string {
 async function selectRecords(userId: string) {
   const sql = await getSql();
   return (await sql`
-    select * from public.hr_records
+    select
+      id, user_id, month, department, headcount, target_headcount, new_hires,
+      attrition_count, time_to_hire_days, referral_pct, job_board_pct, agency_pct
+    from public.hr_records
     where user_id = ${userId}
     order by month asc, department asc
   `) as HrRecordRow[];
+}
+
+async function loadRecordsForUser(userId: string): Promise<HrRecord[]> {
+  const first = await selectRecords(userId);
+  if (first.length > 0) return first.map(rowToRecord);
+  await insertRecords(userId, seedPayload());
+  const seeded = await selectRecords(userId);
+  return seeded.map(rowToRecord);
+}
+
+function cachedRecords(userId: string) {
+  return unstable_cache(
+    () => loadRecordsForUser(userId),
+    ["hr-records", userId],
+    { tags: [hrCacheTag(userId)], revalidate: 120 },
+  )();
 }
 
 async function insertRecords(userId: string, rows: HrPayload[]) {
@@ -118,16 +139,8 @@ export async function getOrSeedHrRecords(): Promise<{
     const { userId, error: authError } = await requireUserId();
     if (!userId) return { records: [], error: authError };
 
-    const first = await selectRecords(userId);
-    if (first.length > 0) {
-      return { records: first.map(rowToRecord), error: null };
-    }
-
-    await insertRecords(userId, seedPayload());
-    const seeded = await selectRecords(userId);
-    if (seeded.length > 0) {
-      return { records: seeded.map(rowToRecord), error: null };
-    }
+    const records = await cachedRecords(userId);
+    if (records.length > 0) return { records, error: null };
     return { records: [], error: "Could not seed HR records into Neon." };
   } catch (error) {
     return { records: [], error: publicError(error) };
@@ -157,11 +170,14 @@ export async function updateHrRecord(
         job_board_pct = ${payload.job_board_pct},
         agency_pct = ${payload.agency_pct}
       where id = ${id}::uuid and user_id = ${userId}
-      returning *
+      returning
+        id, user_id, month, department, headcount, target_headcount, new_hires,
+        attrition_count, time_to_hire_days, referral_pct, job_board_pct, agency_pct
     `) as HrRecordRow[];
     if (rows.length === 0) {
       return { record: null, error: "That HR record was not found." };
     }
+    revalidateTag(hrCacheTag(userId), "max");
     return { record: rowToRecord(rows[0]), error: null };
   } catch (error) {
     return { record: null, error: publicError(error) };
@@ -179,6 +195,7 @@ export async function replaceHrRecords(
     await sql`delete from public.hr_records where user_id = ${userId}`;
     await insertRecords(userId, records.map(recordToPayload));
     const next = await selectRecords(userId);
+    revalidateTag(hrCacheTag(userId), "max");
     return { records: next.map(rowToRecord), error: null };
   } catch (error) {
     return { records: [], error: publicError(error) };

@@ -1,5 +1,7 @@
+import { revalidateTag, unstable_cache } from "next/cache";
 import type { RawCsvRow } from "@/lib/csv";
 import { requireUserId } from "@/lib/auth-user";
+import { datasetCacheTag } from "@/lib/cache-tags";
 import { getSql, isNeonConfigured } from "@/lib/db";
 import {
   DEFAULT_HR_PROFILE,
@@ -90,12 +92,23 @@ export async function getStoredDataset(): Promise<{
     const { userId, error: authError } = await requireUserId();
     if (!userId) return { dataset: null, error: authError };
 
-    const sql = await getSql();
-    const rows = (await sql`
-      select * from public.user_datasets where user_id = ${userId} limit 1
-    `) as DatasetRow[];
-    if (rows[0]) return { dataset: fromDbRow(rows[0]), error: null };
-    return { dataset: null, error: null };
+    const dataset = await unstable_cache(
+      async () => {
+        const sql = await getSql();
+        const rows = (await sql`
+          select
+            filename, kind, type_from_name, type_from_headers, name_header_match,
+            reason, time_field, category_field, metric_fields, headers, rows
+          from public.user_datasets
+          where user_id = ${userId}
+          limit 1
+        `) as DatasetRow[];
+        return rows[0] ? fromDbRow(rows[0]) : null;
+      },
+      ["user-dataset", userId],
+      { tags: [datasetCacheTag(userId)], revalidate: 120 },
+    )();
+    return { dataset, error: null };
   } catch (error) {
     return { dataset: null, error: publicError(error) };
   }
@@ -145,6 +158,7 @@ export async function replaceStoredDataset(
         rows = excluded.rows,
         updated_at = now()
     `;
+    revalidateTag(datasetCacheTag(userId), "max");
     return { dataset, error: null };
   } catch (error) {
     return { dataset: null, error: publicError(error) };
@@ -157,6 +171,7 @@ export async function clearStoredDataset(): Promise<{ error: string | null }> {
     if (!userId) return { error: authError };
     const sql = await getSql();
     await sql`delete from public.user_datasets where user_id = ${userId}`;
+    revalidateTag(datasetCacheTag(userId), "max");
     return { error: null };
   } catch (error) {
     return { error: publicError(error) };

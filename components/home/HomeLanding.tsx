@@ -106,7 +106,7 @@ export function HomeLanding() {
           </div>
         </section>
 
-        <section id="use" className="border-t border-border">
+        <section id="use" className="cv-auto border-t border-border">
           <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
             <div>
               <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted">
@@ -136,7 +136,7 @@ export function HomeLanding() {
           </div>
         </section>
 
-        <section id="method" className="border-t border-border">
+        <section id="method" className="cv-auto border-t border-border">
           <div className="mx-auto max-w-6xl px-6 py-16">
             <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted">
               What is unique
@@ -175,7 +175,7 @@ export function HomeLanding() {
           </div>
         </section>
 
-        <section className="border-t border-border">
+        <section className="cv-auto border-t border-border">
           <div className="mx-auto max-w-6xl px-6 py-16">
             <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted">Path</p>
             <h2
@@ -196,7 +196,7 @@ export function HomeLanding() {
           </div>
         </section>
 
-        <section id="product" className="border-t border-border">
+        <section id="product" className="cv-auto border-t border-border">
           <div className="mx-auto max-w-6xl px-6 py-16">
             <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted">
               Inside the product
@@ -220,7 +220,7 @@ export function HomeLanding() {
           </div>
         </section>
 
-        <section className="border-t border-border">
+        <section className="cv-auto border-t border-border">
           <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-6 py-16 sm:flex-row sm:items-center">
             <div>
               <h2

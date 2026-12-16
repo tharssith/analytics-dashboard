@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { SpreadsheetEditor } from "@/components/upload/SpreadsheetEditor";
+import dynamic from "next/dynamic";
+import { SpreadsheetSkeleton } from "@/components/ui/PageSkeleton";
 import {
   REQUIRED_HEADERS,
   applyColumnMapping,
@@ -21,6 +22,14 @@ import {
   mappedRowsFromRaw,
   rowsToRecords,
 } from "@/lib/upload-validate";
+
+const SpreadsheetEditor = dynamic(
+  () =>
+    import("@/components/upload/SpreadsheetEditor").then((mod) => ({
+      default: mod.SpreadsheetEditor,
+    })),
+  { ssr: false, loading: () => <SpreadsheetSkeleton /> },
+);
 
 export function EditDataView() {
   const router = useRouter();

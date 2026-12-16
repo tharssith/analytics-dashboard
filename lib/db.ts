@@ -6,11 +6,15 @@ let sql: Sql | null = null;
 let schemaReady: Promise<void> | null = null;
 
 export function isNeonConfigured(): boolean {
-  return Boolean(process.env.DATABASE_URL?.trim());
+  return Boolean(
+    process.env.DATABASE_URL?.trim() || process.env.DATABASE_URL_POOLED?.trim(),
+  );
 }
 
 function createSql(): Sql {
-  const url = process.env.DATABASE_URL?.trim();
+  const url =
+    process.env.DATABASE_URL?.trim() ||
+    process.env.DATABASE_URL_POOLED?.trim();
   if (!url) {
     throw new Error("Neon is not configured. Set DATABASE_URL on Vercel.");
   }
@@ -39,6 +43,14 @@ async function ensureSchema(client: Sql) {
   await client`
     create index if not exists hr_records_user_month_idx
       on public.hr_records (user_id, month)
+  `;
+  await client`
+    create index if not exists hr_records_user_dept_idx
+      on public.hr_records (user_id, department)
+  `;
+  await client`
+    create index if not exists hr_records_user_id_idx
+      on public.hr_records (user_id)
   `;
   await client`
     create table if not exists public.user_datasets (

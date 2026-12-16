@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useDeferredValue,
   useEffect,
   useMemo,
   useRef,
@@ -160,28 +161,32 @@ export function FiltersProvider({
   );
   const [claimAlerts, setClaimAlerts] = useState<ClaimAlert[]>([]);
   const datasetRef = useRef<StoredDataset | null>(initialDataset);
-  datasetRef.current = dataset;
+
+  const commitDataset = useCallback((next: StoredDataset | null) => {
+    datasetRef.current = next;
+    setDataset(next);
+  }, []);
 
   useEffect(() => {
     writeLocalDataset(userId, initialDataset);
     if (!initialDataset) {
       const local = readLocalDataset(userId);
-      if (local) setDataset(local);
+      if (local) commitDataset(local);
     }
     void fetch("/api/dataset")
       .then((response) => response.json())
       .then((payload: { dataset?: StoredDataset | null }) => {
         if (payload.dataset) {
-          setDataset(payload.dataset);
+          commitDataset(payload.dataset);
           writeLocalDataset(userId, payload.dataset);
           return;
         }
         if ((payload as { error?: string }).error) return;
-        setDataset(null);
+        commitDataset(null);
         writeLocalDataset(userId, null);
       })
       .catch(() => undefined);
-  }, [initialDataset, userId]);
+  }, [commitDataset, initialDataset, userId]);
 
   useEffect(() => {
     const isHr = !dataset || dataset.kind === "hr";
@@ -323,7 +328,7 @@ export function FiltersProvider({
         filename: "Uploaded workforce file",
         rows: [],
       };
-      setDataset(hrDataset);
+      commitDataset(hrDataset);
       writeLocalDataset(userId, hrDataset);
       await fetch("/api/dataset", {
         method: "POST",
@@ -336,12 +341,13 @@ export function FiltersProvider({
       }
       return true;
     },
-    [noteStatusShifts, sourceRecords, userId],
+    [commitDataset, noteStatusShifts, sourceRecords, userId],
   );
 
   const replaceDataset = useCallback(async (next: StoredDataset) => {
+    const previous = datasetRef.current;
     writeLocalDataset(userId, next);
-    setDataset(next);
+    commitDataset(next);
     const response = await fetch("/api/dataset", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -353,13 +359,15 @@ export function FiltersProvider({
       claimChecks?: unknown;
     };
     if (!response.ok) {
+      writeLocalDataset(userId, previous);
+      commitDataset(previous);
       setDataError(payload.error ?? "Could not save dataset.");
       return false;
     }
     const checks = asClaimChecks(payload.claimChecks);
     if (checks.length > 0) setClaimAlerts(checksToAlerts(checks));
     return true;
-  }, [userId]);
+  }, [commitDataset, userId]);
 
   const deleteSavedData = useCallback(async () => {
     const response = await fetch("/api/dataset", { method: "DELETE" });
@@ -369,13 +377,13 @@ export function FiltersProvider({
       return false;
     }
     writeLocalDataset(userId, null);
-    setDataset(null);
+    commitDataset(null);
     if (payload.records) {
       setSourceRecords(cloneRecords(payload.records));
     }
     setClaimAlerts([]);
     return true;
-  }, [userId]);
+  }, [commitDataset, userId]);
 
   useEffect(() => {
     return registerFlusher(async () => {
@@ -420,20 +428,24 @@ export function FiltersProvider({
     setFilters((current) => ({ ...current, department }));
   }, []);
 
+  const deferredFilters = useDeferredValue(filters);
+  const deferredDataset = useDeferredValue(dataset);
+  const deferredSource = useDeferredValue(sourceRecords);
+
   const value = useMemo(() => {
-    const isHrDashboard = !dataset || dataset.kind === "hr";
+    const isHrDashboard = !deferredDataset || deferredDataset.kind === "hr";
     const genericRows =
-      !isHrDashboard && dataset
+      !isHrDashboard && deferredDataset
         ? filterGenericRows(
-            dataset.rows,
-            dataset,
-            filters.startMonth,
-            filters.endMonth,
-            filters.department,
+            deferredDataset.rows,
+            deferredDataset,
+            deferredFilters.startMonth,
+            deferredFilters.endMonth,
+            deferredFilters.department,
           )
         : [];
     const records = isHrDashboard
-      ? filterRecords(sourceRecords, filters)
+      ? filterRecords(deferredSource, deferredFilters)
       : [];
     const departments = isHrDashboard
       ? uniqueDepartments(sourceRecords)
@@ -452,9 +464,9 @@ export function FiltersProvider({
       replaceSourceRecords,
       replaceDataset,
       deleteSavedData,
-      dataset,
+      dataset: deferredDataset,
       isHrDashboard,
-      categoryFieldLabel: dataset?.categoryField || "Department",
+      categoryFieldLabel: deferredDataset?.categoryField || "Department",
       kpiStatusChanges,
       clearKpiStatusChanges,
       claimAlerts,
@@ -472,6 +484,9 @@ export function FiltersProvider({
     clearKpiStatusChanges,
     dataError,
     saveClaim,
+    deferredDataset,
+    deferredFilters,
+    deferredSource,
     dataset,
     filters,
     kpiStatusChanges,

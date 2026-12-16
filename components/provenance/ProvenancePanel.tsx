@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { AlertTriangle, Check } from "lucide-react";
 import type { DatasetClaim } from "@/lib/claims";
 import { claimFromProvenance } from "@/lib/claims";
@@ -24,16 +24,22 @@ export function ProvenancePanel({
   const { saveClaim } = useFilters();
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [rowCap, setRowCap] = useState(8);
+  const [, startTransition] = useTransition();
 
   if (!open || !provenance) return null;
 
-  async function persist() {
+  function persist() {
     if (!provenance || busy) return;
+    setSaved(true);
     setBusy(true);
     const claim: DatasetClaim = claimFromProvenance(provenance, { spec, custom });
-    const ok = await saveClaim(claim);
-    setSaved(ok);
-    setBusy(false);
+    startTransition(() => {
+      void saveClaim(claim).then((ok) => {
+        if (!ok) setSaved(false);
+        setBusy(false);
+      });
+    });
   }
 
   return (
@@ -47,7 +53,7 @@ export function ProvenancePanel({
         </div>
         <button
           type="button"
-          onClick={() => void persist()}
+          onClick={persist}
           disabled={busy}
           className="btn-press btn-secondary h-8 px-2 text-[11px]"
         >
@@ -71,7 +77,7 @@ export function ProvenancePanel({
               </tr>
             </thead>
             <tbody>
-              {provenance.swingRows.map((row) => (
+              {provenance.swingRows.slice(0, rowCap).map((row) => (
                 <tr key={row.id} className="border-t border-border/80">
                   <td className="py-1.5 pr-3">
                     <p className="font-medium text-foreground">{row.label}</p>
@@ -87,6 +93,15 @@ export function ProvenancePanel({
               ))}
             </tbody>
           </table>
+          {provenance.swingRows.length > rowCap ? (
+            <button
+              type="button"
+              className="btn-press mt-2 text-xs font-medium text-accent"
+              onClick={() => setRowCap((current) => current + 24)}
+            >
+              Show more rows
+            </button>
+          ) : null}
         </div>
       ) : (
         <p className="mt-2 text-xs text-muted">No single row moves this number.</p>

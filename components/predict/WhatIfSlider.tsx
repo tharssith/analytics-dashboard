@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { applyReferralBonus, whatIfFromLatest } from "@/lib/whatif";
 import type { MonthlyPoint } from "@/lib/types";
 
@@ -12,13 +13,10 @@ function formatNum(value: number, digits = 1): string {
 
 export function WhatIfSlider({
   latest,
-  bonusPct,
-  onChange,
 }: {
   latest: MonthlyPoint | null;
-  bonusPct: number;
-  onChange: (value: number) => void;
 }) {
+  const [bonusPct, setBonusPct] = useState(0);
   const input = whatIfFromLatest(latest);
   const result = applyReferralBonus(input, bonusPct);
 
@@ -40,7 +38,7 @@ export function WhatIfSlider({
             max={25}
             step={1}
             value={bonusPct}
-            onChange={(event) => onChange(Number(event.target.value))}
+            onChange={(event) => setBonusPct(Number(event.target.value))}
             className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-track accent-primary"
           />
           <span className="w-10 text-right text-sm font-semibold text-accent">

@@ -12,10 +12,18 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import { Logo } from "@/components/brand/Logo";
 import { LogoutButton } from "@/components/filters/LogoutButton";
-import { ExportMenu } from "@/components/report/ExportMenu";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+
+const ExportMenu = dynamic(
+  () => import("@/components/report/ExportMenu").then((mod) => ({ default: mod.ExportMenu })),
+  {
+    ssr: false,
+    loading: () => <div className="h-11 w-40 rounded-[10px] bg-track" aria-hidden />,
+  },
+);
 
 const NAV = [
   { href: "/dashboard", hash: "monitor", label: "Monitor", icon: LayoutDashboard },

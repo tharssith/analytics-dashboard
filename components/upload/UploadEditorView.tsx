@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { SpreadsheetEditor } from "@/components/upload/SpreadsheetEditor";
+import dynamic from "next/dynamic";
+import { SpreadsheetSkeleton } from "@/components/ui/PageSkeleton";
 import { toolbarButtonClass } from "@/components/filters/FilterBar";
+
 import { Card } from "@/components/ui/Card";
 import {
   applyColumnMapping,
@@ -16,6 +18,7 @@ import { useFilters } from "@/lib/filters-context";
 import { registerFlusher } from "@/lib/persist-queue";
 import {
   discardUploadDraft,
+  flushUploadDraft,
   loadSavedUploadDraft,
   persistUploadDraft,
   type UploadDraft,
@@ -27,6 +30,14 @@ import {
   mappedRowsFromRaw,
   rowsToRecords,
 } from "@/lib/upload-validate";
+
+const SpreadsheetEditor = dynamic(
+  () =>
+    import("@/components/upload/SpreadsheetEditor").then((mod) => ({
+      default: mod.SpreadsheetEditor,
+    })),
+  { ssr: false, loading: () => <SpreadsheetSkeleton /> },
+);
 
 export function UploadEditorView() {
   const router = useRouter();
@@ -47,7 +58,10 @@ export function UploadEditorView() {
 
   useEffect(() => {
     return registerFlusher(async () => {
-      if (draftRef.current) await persistUploadDraft(draftRef.current);
+      if (draftRef.current) {
+        persistUploadDraft(draftRef.current);
+        await flushUploadDraft();
+      }
     });
   }, []);
 

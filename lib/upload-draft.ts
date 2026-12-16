@@ -45,8 +45,11 @@ export function clearUploadDraft(): void {
   sessionStorage.removeItem(UPLOAD_DRAFT_KEY);
 }
 
-export async function persistUploadDraft(draft: UploadDraft): Promise<boolean> {
-  writeUploadDraft(draft);
+let persistTimer: ReturnType<typeof setTimeout> | null = null;
+let queuedDraft: UploadDraft | null = null;
+let persistWaiters: Array<(ok: boolean) => void> = [];
+
+async function postDraft(draft: UploadDraft): Promise<boolean> {
   try {
     const response = await fetch("/api/upload-draft", {
       method: "POST",
@@ -58,6 +61,41 @@ export async function persistUploadDraft(draft: UploadDraft): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+function resolveWaiters(ok: boolean) {
+  const waiters = persistWaiters;
+  persistWaiters = [];
+  for (const resolve of waiters) resolve(ok);
+}
+
+export async function flushUploadDraft(): Promise<boolean> {
+  if (persistTimer) {
+    clearTimeout(persistTimer);
+    persistTimer = null;
+  }
+  const draft = queuedDraft;
+  queuedDraft = null;
+  if (!draft) {
+    resolveWaiters(true);
+    return true;
+  }
+  const ok = await postDraft(draft);
+  resolveWaiters(ok);
+  return ok;
+}
+
+export function persistUploadDraft(draft: UploadDraft): Promise<boolean> {
+  writeUploadDraft(draft);
+  queuedDraft = draft;
+  if (persistTimer) clearTimeout(persistTimer);
+  return new Promise((resolve) => {
+    persistWaiters.push(resolve);
+    persistTimer = setTimeout(() => {
+      persistTimer = null;
+      void flushUploadDraft();
+    }, 250);
+  });
 }
 
 export async function loadSavedUploadDraft(): Promise<UploadDraft | null> {
@@ -76,6 +114,12 @@ export async function loadSavedUploadDraft(): Promise<UploadDraft | null> {
 }
 
 export async function discardUploadDraft(): Promise<void> {
+  if (persistTimer) {
+    clearTimeout(persistTimer);
+    persistTimer = null;
+  }
+  queuedDraft = null;
+  resolveWaiters(true);
   clearUploadDraft();
   try {
     await fetch("/api/upload-draft", { method: "DELETE", keepalive: true });

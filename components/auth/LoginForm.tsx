@@ -1,12 +1,17 @@
 "use client";
 
 import { useActionState } from "react";
+import { useSearchParams } from "next/navigation";
 import { loginAction, signupAction } from "@/app/login/actions";
 
 const inputClass =
   "h-11 w-full rounded-[10px] border border-border bg-surface px-3 text-sm text-foreground outline-none transition-[border-color,background-color] duration-[var(--dur-fast)] ease-[var(--ease-out)] placeholder:text-muted focus:border-accent";
 
-export function LoginForm({ next }: { next: string }) {
+export function LoginForm() {
+  const searchParams = useSearchParams();
+  const nextParam = searchParams.get("next");
+  const next =
+    nextParam?.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/dashboard";
   const [loginState, loginFormAction, loginPending] = useActionState(loginAction, null);
   const [signupState, signupFormAction, signupPending] = useActionState(signupAction, null);
   const pending = loginPending || signupPending;

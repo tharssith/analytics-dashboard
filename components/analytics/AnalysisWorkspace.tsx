@@ -32,9 +32,9 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { WorkspaceChart } from "@/components/analytics/WorkspaceChart";
+import dynamic from "next/dynamic";
 import { Logo } from "@/components/brand/Logo";
-import { ExportMenu } from "@/components/report/ExportMenu";
+import { ChartSkeleton } from "@/components/ui/PageSkeleton";
 import { FilterBar, toolbarButtonClass } from "@/components/filters/FilterBar";
 import { StatusChangeToast } from "@/components/ui/StatusChangeToast";
 import {
@@ -57,6 +57,18 @@ import { KIND_LABELS } from "@/lib/dataset";
 import { useFilters } from "@/lib/filters-context";
 import { filterKeyOf, vizProvenance } from "@/lib/provenance";
 import { SecondOpinionCard } from "@/components/provenance/ProvenancePanel";
+
+const WorkspaceChart = dynamic(
+  () =>
+    import("@/components/analytics/WorkspaceChart").then((mod) => ({
+      default: mod.WorkspaceChart,
+    })),
+  { ssr: false, loading: () => <ChartSkeleton className="h-full min-h-[160px]" /> },
+);
+const ExportMenu = dynamic(
+  () => import("@/components/report/ExportMenu").then((mod) => ({ default: mod.ExportMenu })),
+  { ssr: false, loading: () => <div className="h-11 w-36 rounded-[10px] bg-track" /> },
+);
 
 const VISUALS: { id: VisualKind; label: string; icon: typeof BarChart3 }[] = [
   { id: "column", label: "Column", icon: BarChart3 },
