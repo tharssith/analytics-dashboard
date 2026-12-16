@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { VouchlyLogo } from "@/components/brand/VouchlyLogo";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { auth } from "@/lib/auth/server";
 import { isNeonAuthConfigured } from "@/lib/auth/env";
@@ -34,9 +35,7 @@ export default async function LoginPage({
       >
         ← Home
       </Link>
-      <h1 className="text-center text-3xl font-semibold tracking-tight text-foreground">
-        Cairn
-      </h1>
+      <VouchlyLogo href={null} variant="lockup" theme="light" size="lg" className="h-11" />
       <p className="mt-2 max-w-sm text-center text-sm text-muted">
         Log in or create an account
       </p>

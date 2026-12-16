@@ -740,7 +740,7 @@ export function SpreadsheetEditor({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-2">
         <div>
           <p className="text-xs font-medium uppercase tracking-[0.14em] text-navy">
-            Cairn
+            Vouchly
           </p>
           <h1 className="text-base font-semibold text-foreground">Edit data</h1>
           <p className="text-xs text-muted">

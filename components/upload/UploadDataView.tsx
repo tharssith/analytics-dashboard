@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { VouchlyLogo } from "@/components/brand/VouchlyLogo";
 import { FilterBar, toolbarButtonClass } from "@/components/filters/FilterBar";
 import { Card } from "@/components/ui/Card";
 import { AiFixReview, type SuggestedFix } from "@/components/upload/AiFixReview";
@@ -604,9 +605,9 @@ export function UploadDataView() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-background px-4 py-6 sm:px-6 lg:px-8">
       <header className="mb-6">
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
-          Cairn
-        </h1>
+        <div className="mt-1">
+          <VouchlyLogo href="/" variant="lockup" theme="light" size="md" />
+        </div>
         <p className="mt-1 text-sm text-muted">
           Upload data — it is saved to your account automatically. Log out and
           back in and the same file is still there until you delete it.

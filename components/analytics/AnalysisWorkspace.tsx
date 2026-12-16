@@ -33,6 +33,7 @@ import {
   Zap,
 } from "lucide-react";
 import { WorkspaceChart } from "@/components/analytics/WorkspaceChart";
+import { VouchlyLogo } from "@/components/brand/VouchlyLogo";
 import { ExportMenu } from "@/components/report/ExportMenu";
 import { FilterBar, toolbarButtonClass } from "@/components/filters/FilterBar";
 import { StatusChangeToast } from "@/components/ui/StatusChangeToast";
@@ -254,7 +255,7 @@ export function AnalysisWorkspace() {
                 ? KIND_LABELS[dataset.kind]
                 : company.company.industry}
             </p>
-            <h1 className="text-sm font-semibold text-foreground">Cairn</h1>
+            <VouchlyLogo href="/" variant="lockup" theme="light" size="sm" className="h-7" />
             <p className="text-[11px] text-muted">Analysis workspace</p>
           </div>
           <FilterBar actionHref="/dashboard" actionLabel="Dashboard" actionIcon="back" />

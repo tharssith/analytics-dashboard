@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Pencil, Upload } from "lucide-react";
+import { VouchlyLogo } from "@/components/brand/VouchlyLogo";
 import { DiagnosePanel } from "@/components/diagnose/DiagnosePanel";
 import { FilterBar, toolbarButtonClass } from "@/components/filters/FilterBar";
 import { KpiTile } from "@/components/monitor/KpiTile";
@@ -78,9 +79,9 @@ function DashboardBody({ qaConfigured }: { qaConfigured: boolean }) {
           <p className="text-xs font-medium uppercase tracking-[0.14em] text-navy">
             {dataset && !isHrDashboard ? KIND_LABELS[dataset.kind] : company.company.industry}
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
-            Cairn
-          </h1>
+          <div className="mt-2">
+            <VouchlyLogo href="/" variant="lockup" theme="light" size="md" />
+          </div>
           <p className="mt-1 text-sm text-muted">
             {dataset && !isHrDashboard
               ? `${dataset.filename} · ${dataset.rows.length.toLocaleString("en-US")} source rows${

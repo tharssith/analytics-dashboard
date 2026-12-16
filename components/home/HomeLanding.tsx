@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { VouchlyLogo } from "@/components/brand/VouchlyLogo";
 import { HomeCursorField } from "@/components/home/HomeCursorField";
+import { BRAND_HOST, BRAND_NAME } from "@/lib/brand";
 
 const USES = [
   {
@@ -25,7 +27,7 @@ const USES = [
 ];
 
 const STEPS = [
-  { step: "01", title: "Upload", body: "CSV or Excel. Cairn reads headers, types the file, and maps columns." },
+  { step: "01", title: "Upload", body: "CSV or Excel. Vouchly reads headers, types the file, and maps columns." },
   { step: "02", title: "Clean", body: "Invalid dates and values stay visible. AI can fix them, or you edit the sheet." },
   { step: "03", title: "Read", body: "Dashboard tiles, a forecast, and an analysis workspace with shelves and visuals." },
   { step: "04", title: "Decide", body: "Ask the data, watch a claim, export a one-page brief with the swing rows attached." },
@@ -56,9 +58,7 @@ export function HomeLanding() {
 
       <div className="relative">
         <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-          <Link href="/" className="text-[13px] font-semibold tracking-[0.28em] text-white">
-            CAIRN
-          </Link>
+          <VouchlyLogo variant="wordmark" size="md" theme="dark" />
           <nav className="flex items-center gap-6 text-[13px] text-slate-400">
             <a href="#use" className="hidden hover:text-white sm:inline">
               Use
@@ -76,7 +76,7 @@ export function HomeLanding() {
               href="/login"
               className="inline-flex h-9 items-center rounded-md bg-white px-3.5 text-[13px] font-medium text-[#08111f] hover:bg-slate-200"
             >
-              Open Cairn
+              Open Vouchly
             </Link>
           </nav>
         </header>
@@ -90,7 +90,7 @@ export function HomeLanding() {
             <span className="block text-slate-400">Then see the rows that made it.</span>
           </h1>
           <p className="mt-6 max-w-xl text-base leading-7 text-slate-400 sm:text-lg">
-            Cairn is a workspace for any business spreadsheet. It monitors KPIs, diagnoses
+            Vouchly is a workspace for any business spreadsheet. It monitors KPIs, diagnoses
             variance, forecasts the next periods — and will tell you when the story is fragile.
           </p>
           <div className="mt-10 flex flex-wrap items-center gap-3">
@@ -120,7 +120,7 @@ export function HomeLanding() {
                 Turn a file into a decision you can defend.
               </h2>
               <p className="mt-4 text-sm leading-7 text-slate-400">
-                Most tools stop at a chart. Cairn is for the moment after: is this real, which
+                Most tools stop at a chart. Vouchly is for the moment after: is this real, which
                 rows drive it, and what happens if those rows are wrong? Upload workforce, sales,
                 finance, or operations data. Same product path.
               </p>
@@ -236,15 +236,15 @@ export function HomeLanding() {
               href="/login"
               className="inline-flex h-11 shrink-0 items-center rounded-md bg-white px-5 text-sm font-medium text-[#08111f] hover:bg-slate-200"
             >
-              Start with Cairn
+              Start with Vouchly
             </Link>
           </div>
         </section>
 
         <footer className="border-t border-white/10">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-6 text-[12px] text-slate-500">
-            <p>Cairn · monitor, diagnose, forecast, prove</p>
-            <p className="font-mono">analytics-dashboard-pearl-pi.vercel.app</p>
+            <p>{BRAND_NAME} · monitor, diagnose, forecast, prove</p>
+            <p className="font-mono">{BRAND_HOST}</p>
           </div>
         </footer>
       </div>

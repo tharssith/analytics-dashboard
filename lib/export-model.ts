@@ -464,7 +464,7 @@ export function buildDecisionBrief(
     swingRows: (provenance?.swingRows ?? []).map((row) => ({ label: row.label, hint: row.hint })),
     excludeNarrative:
       provenance?.narrative ??
-      "No provenance yet — click a KPI or chart in Cairn to pin the rows behind this number.",
+      "No provenance yet — click a KPI or chart in Vouchly to pin the rows behind this number.",
     action,
   };
 }
