@@ -255,7 +255,7 @@ export function AnalysisWorkspace() {
                 ? KIND_LABELS[dataset.kind]
                 : company.company.industry}
             </p>
-            <VouchlyLogo href="/" variant="lockup" theme="light" size="sm" className="h-7" />
+            <VouchlyLogo href="/" variant="lockup" theme="light" size="sm" />
             <p className="text-[11px] text-muted">Analysis workspace</p>
           </div>
           <FilterBar actionHref="/dashboard" actionLabel="Dashboard" actionIcon="back" />

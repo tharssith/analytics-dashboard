@@ -35,8 +35,8 @@ export default async function LoginPage({
       >
         ← Home
       </Link>
-      <VouchlyLogo href={null} variant="lockup" theme="light" size="lg" className="h-11" />
-      <p className="mt-2 max-w-sm text-center text-sm text-muted">
+      <VouchlyLogo href={null} variant="stacked" theme="light" size="lg" />
+      <p className="mt-3 max-w-sm text-center text-sm text-muted">
         Log in or create an account
       </p>
       {!isNeonAuthConfigured() ? (

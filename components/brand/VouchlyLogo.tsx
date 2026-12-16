@@ -1,13 +1,18 @@
-import Image from "next/image";
 import Link from "next/link";
 import { BRAND_NAME } from "@/lib/brand";
 
-type Variant = "mark" | "wordmark" | "lockup";
+type Variant = "mark" | "wordmark" | "lockup" | "stacked";
 
-const sizes = {
-  sm: { mark: 28, wordmark: 28 },
-  md: { mark: 36, wordmark: 36 },
-  lg: { mark: 44, wordmark: 44 },
+const MARK = {
+  sm: 24,
+  md: 32,
+  lg: 72,
+} as const;
+
+const WORDMARK = {
+  sm: 28,
+  md: 36,
+  lg: 44,
 } as const;
 
 export function VouchlyLogo({
@@ -19,56 +24,71 @@ export function VouchlyLogo({
 }: {
   href?: string | null;
   variant?: Variant;
-  size?: keyof typeof sizes;
+  size?: keyof typeof MARK;
   theme?: "dark" | "light";
   className?: string;
 }) {
-  const px = sizes[size];
+  const markPx = MARK[size];
+  const wordPx = WORDMARK[size];
+  const nameColor = theme === "dark" ? "text-white" : "text-foreground";
+
   const mark = (
-    <Image
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
       src="/logo-mark.png"
-      alt={BRAND_NAME}
-      width={px.mark}
-      height={px.mark}
-      className="h-full w-auto rounded-[22%]"
-      priority
-      unoptimized
+      alt=""
+      width={markPx}
+      height={markPx}
+      className="shrink-0 rounded-[22%] object-contain"
+      style={{ width: markPx, height: markPx }}
     />
   );
 
-  const inner =
-    variant === "wordmark" ? (
-      <Image
-        src="/logo-wordmark.png"
-        alt={BRAND_NAME}
-        width={px.wordmark * 5}
-        height={px.wordmark}
-        className="h-full w-auto"
-        priority
-        unoptimized
-      />
-    ) : variant === "mark" ? (
-      mark
-    ) : (
-      <span className="inline-flex items-center gap-2.5">
+  const wordmark = (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/logo-wordmark.png"
+      alt={BRAND_NAME}
+      width={Math.round(wordPx * (1200 / 444))}
+      height={wordPx}
+      className="object-contain"
+      style={{ height: wordPx, width: "auto" }}
+    />
+  );
+
+  let inner;
+  if (variant === "wordmark") {
+    inner = wordmark;
+  } else if (variant === "mark") {
+    inner = mark;
+  } else if (variant === "stacked") {
+    inner = (
+      <span className="inline-flex flex-col items-center gap-3">
         {mark}
-        <span
-          className={`text-[15px] font-semibold tracking-tight ${
-            theme === "dark" ? "text-white" : "text-foreground"
-          }`}
-        >
+        <span className={`text-2xl font-semibold tracking-tight ${nameColor}`}>
           {BRAND_NAME}
         </span>
       </span>
     );
+  } else {
+    inner = (
+      <span className="inline-flex items-center gap-2">
+        {mark}
+        <span className={`text-[15px] font-semibold tracking-tight ${nameColor}`}>
+          {BRAND_NAME}
+        </span>
+      </span>
+    );
+  }
 
-  const wrapClass =
-    variant === "wordmark"
-      ? `inline-flex h-9 items-center ${className}`
-      : `inline-flex h-9 items-center ${className}`;
+  const wrapClass = `inline-flex items-center ${className}`.trim();
 
   if (!href) {
-    return <span className={wrapClass}>{inner}</span>;
+    return (
+      <span className={wrapClass} aria-label={BRAND_NAME}>
+        {inner}
+      </span>
+    );
   }
 
   return (
