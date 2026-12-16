@@ -1,6 +1,6 @@
 "use client";
 
-import { Component, useEffect, useState, type ReactNode } from "react";
+import { Component, useState, type ReactNode } from "react";
 import {
   Bar,
   BarChart,
@@ -12,27 +12,22 @@ import {
   YAxis,
 } from "recharts";
 import type { DiagnoseModel } from "@/lib/diagnose";
-import type { Department, DepartmentFilter, RagStatus } from "@/lib/types";
+import { useIsClient, useReducedMotion } from "@/lib/motion";
+import { useChartPalette } from "@/lib/theme-colors";
+import type { Department, DepartmentFilter } from "@/lib/types";
 
 function isDepartment(value: unknown): value is Department {
   return typeof value === "string" && value.length > 0 && value !== "All";
 }
 
-const FILL: Record<RagStatus | "neutral", string> = {
-  green: "#5B8A72",
-  amber: "#C4923A",
-  red: "#C45C5C",
-  neutral: "#94A3B8",
-};
-
-const FILL_SELECTED: Record<RagStatus | "neutral", string> = {
-  green: "#4A7460",
-  amber: "#A87A2E",
-  red: "#A84A4A",
-  neutral: "#64748B",
-};
-
-const NAVY = "#1B365D";
+function fills(palette: ReturnType<typeof useChartPalette>) {
+  return {
+    green: palette.good,
+    amber: palette.warn,
+    red: palette.bad,
+    neutral: palette.muted,
+  } as const;
+}
 
 function departmentFromChartEvent(data: unknown): Department | null {
   if (!data || typeof data !== "object") return null;
@@ -86,11 +81,10 @@ export function DepartmentBreakdownChart({
 }) {
   const interactive = Boolean(onDepartmentClick);
   const [hovered, setHovered] = useState<Department | null>(null);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useIsClient();
+  const palette = useChartPalette();
+  const reduced = useReducedMotion();
+  const FILL = fills(palette);
 
   function selectDepartment(department: Department) {
     onDepartmentClick?.(department);
@@ -113,24 +107,26 @@ export function DepartmentBreakdownChart({
               if (department) selectDepartment(department);
             }}
           >
-            <CartesianGrid stroke="#E2E8F0" vertical={false} />
+            <CartesianGrid stroke={palette.border} vertical={false} />
             <XAxis
               dataKey="department"
-              tick={{ fill: "#64748B", fontSize: 12 }}
-              axisLine={{ stroke: "#E2E8F0" }}
+              tick={{ fill: palette.muted, fontSize: 12 }}
+              axisLine={{ stroke: palette.border }}
               tickLine={false}
             />
             <YAxis
-              tick={{ fill: "#64748B", fontSize: 12 }}
+              tick={{ fill: palette.muted, fontSize: 12 }}
               axisLine={false}
               tickLine={false}
               width={40}
             />
             <Tooltip
-              cursor={{ fill: "rgba(27, 54, 93, 0.06)" }}
+              cursor={{ fill: palette.band }}
               contentStyle={{
-                border: "1px solid #E2E8F0",
-                borderRadius: 8,
+                background: palette.surface,
+                border: `1px solid ${palette.border}`,
+                borderRadius: 10,
+                color: palette.text,
                 fontSize: 12,
               }}
               formatter={(value) => [
@@ -146,6 +142,9 @@ export function DepartmentBreakdownChart({
               dataKey="value"
               radius={[4, 4, 0, 0]}
               maxBarSize={48}
+              isAnimationActive={!reduced}
+              animationDuration={420}
+              animationEasing="ease-out"
               cursor={interactive ? "pointer" : "default"}
               onClick={(data) => {
                 if (!interactive) return;
@@ -161,12 +160,9 @@ export function DepartmentBreakdownChart({
                   <Cell
                     key={bar.department}
                     cursor={interactive ? "pointer" : "default"}
-                    fill={
-                      selected || isHovered
-                        ? FILL_SELECTED[bar.status]
-                        : FILL[bar.status]
-                    }
-                    stroke={selected ? NAVY : "transparent"}
+                    fill={FILL[bar.status]}
+                    fillOpacity={selected || isHovered ? 1 : 0.82}
+                    stroke={selected ? palette.accent : "transparent"}
                     strokeWidth={selected ? 1.5 : 0}
                     onClick={(event) => {
                       event.stopPropagation();

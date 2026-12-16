@@ -42,7 +42,7 @@ export function ChoiceStep({
           className={`${toolbarButtonClass} h-auto w-full flex-col items-start gap-1 px-4 py-3 text-left`}
         >
           <span className="inline-flex items-center gap-2 text-sm font-medium">
-            <Pencil size={16} className="text-navy" />
+            <Pencil size={16} className="text-accent" />
             I&apos;ll do it manually
           </span>
           <span className="text-xs font-normal text-muted">

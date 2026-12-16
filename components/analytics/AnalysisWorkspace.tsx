@@ -33,7 +33,7 @@ import {
   Zap,
 } from "lucide-react";
 import { WorkspaceChart } from "@/components/analytics/WorkspaceChart";
-import { VouchlyLogo } from "@/components/brand/VouchlyLogo";
+import { Logo } from "@/components/brand/Logo";
 import { ExportMenu } from "@/components/report/ExportMenu";
 import { FilterBar, toolbarButtonClass } from "@/components/filters/FilterBar";
 import { StatusChangeToast } from "@/components/ui/StatusChangeToast";
@@ -72,8 +72,8 @@ const VISUALS: { id: VisualKind; label: string; icon: typeof BarChart3 }[] = [
 ];
 
 function ribbonBtnClass(active = false) {
-  return `flex w-[4.6rem] flex-col items-center gap-0.5 rounded-sm px-1 py-1 text-[10px] text-foreground hover:bg-white ${
-    active ? "bg-white outline outline-1 outline-navy/30" : ""
+  return `flex w-[4.6rem] flex-col items-center gap-0.5 rounded-sm px-1 py-1 text-[10px] text-foreground hover:bg-surface ${
+    active ? "bg-surface outline outline-1 outline-accent/30" : ""
   }`;
 }
 
@@ -101,11 +101,11 @@ function Shelf({
         if (accept !== "any" && kind && kind !== accept) return;
         onDropField(name, kind);
       }}
-      className="flex min-h-9 flex-1 items-center gap-2 rounded-sm border border-dashed border-border bg-white px-2"
+      className="flex min-h-9 flex-1 items-center gap-2 rounded-sm border border-dashed border-border bg-surface px-2"
     >
       <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wide text-muted">{label}</span>
       {value ? (
-        <span className="inline-flex items-center gap-1 rounded-sm bg-navy/10 px-1.5 py-0.5 text-xs text-navy">
+        <span className="inline-flex items-center gap-1 rounded-sm bg-active px-1.5 py-0.5 text-xs text-accent">
           {value}
           <button type="button" onClick={onClear} className="text-muted hover:text-foreground">
             <X size={10} />
@@ -246,23 +246,23 @@ export function AnalysisWorkspace() {
   const pageCount = Math.max(1, Math.ceil(dataTable.rows.length / pageSize));
 
   return (
-    <div className="flex h-screen min-h-0 flex-col overflow-hidden bg-[#f3f2f1] text-[13px]">
-      <div className="border-b border-border bg-white px-3 py-2">
+    <div className="flex h-[calc(100vh-3.5rem)] min-h-0 flex-col overflow-hidden bg-background text-[13px]">
+      <div className="border-b border-border bg-surface px-3 py-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-navy">
+            <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-accent">
               {dataset && !isHrDashboard
                 ? KIND_LABELS[dataset.kind]
                 : company.company.industry}
             </p>
-            <VouchlyLogo href="/" variant="lockup" theme="light" size="sm" />
+            <Logo />
             <p className="text-[11px] text-muted">Analysis workspace</p>
           </div>
           <FilterBar actionHref="/dashboard" actionLabel="Dashboard" actionIcon="back" />
         </div>
       </div>
 
-      <div className="flex border-b border-border bg-[#f3f2f1]">
+      <div className="flex border-b border-border bg-background">
         <RibbonGroup label="Data">
           <Link href="/upload" className={ribbonBtnClass()}>
             <Database size={16} />
@@ -330,7 +330,7 @@ export function AnalysisWorkspace() {
       </div>
 
       <div className="flex min-h-0 flex-1">
-        <nav className="flex w-12 shrink-0 flex-col items-center gap-2 border-r border-border bg-[#e9e9e9] py-3">
+        <nav className="flex w-12 shrink-0 flex-col items-center gap-2 border-r border-border bg-background py-3">
           {(
             [
               ["report", BarChart3, "Report"],
@@ -344,7 +344,7 @@ export function AnalysisWorkspace() {
               title={label}
               onClick={() => setView(id)}
               className={`flex h-10 w-10 flex-col items-center justify-center rounded-sm ${
-                view === id ? "bg-white text-navy shadow-sm" : "text-muted hover:bg-white/70"
+                view === id ? "bg-surface text-accent shadow-sm" : "text-muted hover:bg-surface/70"
               }`}
             >
               <Icon size={16} />
@@ -355,9 +355,9 @@ export function AnalysisWorkspace() {
 
         {view === "report" ? (
           <>
-            <aside className="flex w-56 shrink-0 flex-col border-r border-border bg-[#f8f8f8]">
+            <aside className="flex w-56 shrink-0 flex-col border-r border-border bg-surface">
               <div className="border-b border-border p-2">
-                <div className="flex items-center gap-1 rounded-sm border border-border bg-white px-2">
+                <div className="flex items-center gap-1 rounded-sm border border-border bg-surface px-2">
                   <Search size={12} className="text-muted" />
                   <input
                     value={search}
@@ -376,7 +376,7 @@ export function AnalysisWorkspace() {
                 {visible(measures).map((field) => (
                   <FieldChip key={field.name} field={field} onClick={() => onFieldClick(field)} />
                 ))}
-                <div className="mt-3 rounded-sm border border-border bg-white p-2">
+                <div className="mt-3 rounded-sm border border-border bg-surface p-2">
                   <p className="text-[10px] font-semibold uppercase text-muted">New measure</p>
                   <input
                     value={measureDraft.name}
@@ -417,7 +417,7 @@ export function AnalysisWorkspace() {
             </aside>
 
             <section className="flex min-w-0 flex-1 flex-col">
-              <div className="flex flex-wrap gap-2 border-b border-border bg-[#f3f2f1] p-2">
+              <div className="flex flex-wrap gap-2 border-b border-border bg-background p-2">
                 <Shelf
                   label="Filters"
                   value={spec.filterField}
@@ -429,7 +429,7 @@ export function AnalysisWorkspace() {
                   <select
                     value={spec.filterValue}
                     onChange={(event) => patch({ filterValue: event.target.value })}
-                    className="h-9 rounded-sm border border-border bg-white px-2 text-xs"
+                    className="h-9 rounded-sm border border-border bg-surface px-2 text-xs"
                   >
                     <option value="All">All</option>
                     {filterValues.map((value) => (
@@ -437,12 +437,12 @@ export function AnalysisWorkspace() {
                     ))}
                   </select>
                 ) : null}
-                <div className="flex items-center gap-1 rounded-sm border border-border bg-white px-2 text-[10px] text-muted">
+                <div className="flex items-center gap-1 rounded-sm border border-border bg-surface px-2 text-[10px] text-muted">
                   <Filter size={12} />
                   {filters.startMonth} → {filters.endMonth}
                 </div>
               </div>
-              <div className="flex flex-col gap-1 border-b border-border bg-white px-2 py-1">
+              <div className="flex flex-col gap-1 border-b border-border bg-surface px-2 py-1">
                 <div className="flex gap-2">
                   <Shelf
                     label="Columns"
@@ -469,7 +469,7 @@ export function AnalysisWorkspace() {
                   />
                 </div>
               </div>
-              <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-white p-3">
+              <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface p-3">
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-semibold text-foreground">{viz.title}</p>
                   <div className="flex items-center gap-2">
@@ -481,8 +481,8 @@ export function AnalysisWorkspace() {
                       onClick={() => setOpinionOpen((value) => !value)}
                       className={`h-7 rounded-sm border px-2 text-[11px] font-medium ${
                         opinionOpen
-                          ? "border-navy bg-navy text-white"
-                          : "border-border bg-white text-foreground hover:border-navy/40"
+                          ? "border-accent bg-primary text-primary-text"
+                          : "border-border bg-surface text-foreground hover:border-accent/40"
                       }`}
                     >
                       Second opinion
@@ -504,8 +504,8 @@ export function AnalysisWorkspace() {
                   onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") setOpinionOpen(true);
                   }}
-                  className={`min-h-[160px] w-full rounded-sm border bg-[#fafafa] p-2 text-left ${
-                    opinionOpen ? "h-[42%] border-navy" : "min-h-0 flex-1 border-border"
+                  className={`min-h-[160px] w-full rounded-sm border bg-surface p-2 text-left ${
+                    opinionOpen ? "h-[42%] border-accent" : "min-h-0 flex-1 border-border"
                   }`}
                 >
                   <WorkspaceChart visual={spec.visual} viz={viz} showLabels={spec.showLabels} />
@@ -523,7 +523,7 @@ export function AnalysisWorkspace() {
               </div>
             </section>
 
-            <aside className="flex w-52 shrink-0 flex-col border-l border-border bg-[#f8f8f8]">
+            <aside className="flex w-52 shrink-0 flex-col border-l border-border bg-surface">
               <p className="border-b border-border px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-muted">
                 Visuals
               </p>
@@ -538,8 +538,8 @@ export function AnalysisWorkspace() {
                     onClick={() => patch({ visual: item.id })}
                     className={`flex h-8 items-center justify-center rounded-sm border ${
                       spec.visual === item.id
-                        ? "border-navy bg-navy text-white"
-                        : "border-border bg-white text-muted hover:border-navy/40"
+                        ? "border-accent bg-primary text-primary-text"
+                        : "border-border bg-surface text-muted hover:border-accent/40"
                     }`}
                   >
                     <Icon size={13} />
@@ -551,14 +551,14 @@ export function AnalysisWorkspace() {
                 <button
                   type="button"
                   onClick={() => setFormatTab("values")}
-                  className={`flex-1 px-2 py-1 text-[10px] ${formatTab === "values" ? "bg-white font-semibold text-navy" : "text-muted"}`}
+                  className={`flex-1 px-2 py-1 text-[10px] ${formatTab === "values" ? "bg-surface font-semibold text-accent" : "text-muted"}`}
                 >
                   Values
                 </button>
                 <button
                   type="button"
                   onClick={() => setFormatTab("format")}
-                  className={`flex-1 px-2 py-1 text-[10px] ${formatTab === "format" ? "bg-white font-semibold text-navy" : "text-muted"}`}
+                  className={`flex-1 px-2 py-1 text-[10px] ${formatTab === "format" ? "bg-surface font-semibold text-accent" : "text-muted"}`}
                 >
                   Format
                 </button>
@@ -598,7 +598,7 @@ export function AnalysisWorkspace() {
             </aside>
           </>
         ) : view === "data" ? (
-          <div className="flex min-w-0 flex-1 flex-col bg-white">
+          <div className="flex min-w-0 flex-1 flex-col bg-surface">
             <div className="flex items-center justify-between border-b border-border px-3 py-2">
               <p className="text-sm font-semibold">Data view · {dataTable.filename}</p>
               <p className="text-xs text-muted">
@@ -610,7 +610,7 @@ export function AnalysisWorkspace() {
             </div>
             <div className="min-h-0 flex-1 overflow-auto">
               <table className="w-max min-w-full border-collapse text-left text-xs">
-                <thead className="sticky top-0 bg-[#eee]">
+                <thead className="sticky top-0 bg-track">
                   <tr>
                     {dataTable.headers.map((header) => (
                       <th key={header} className="border border-border px-2 py-1 font-semibold">
@@ -655,7 +655,7 @@ export function AnalysisWorkspace() {
             </div>
           </div>
         ) : (
-          <div className="min-w-0 flex-1 overflow-auto bg-white p-6">
+          <div className="min-w-0 flex-1 overflow-auto bg-surface p-6">
             <p className="text-sm font-semibold text-foreground">Model</p>
             <p className="mt-1 text-xs text-muted">
               Roles inferred from {table.filename}. This is how Columns, Color, and Values bind.
@@ -670,7 +670,7 @@ export function AnalysisWorkspace() {
               <ul className="mt-2 columns-2 gap-4 text-sm lg:columns-3">
                 {fields.map((field) => (
                   <li key={field.name} className="mb-1 flex items-center gap-1">
-                    {field.kind === "measure" ? <Sigma size={12} className="text-navy" /> : <List size={12} className="text-muted" />}
+                    {field.kind === "measure" ? <Sigma size={12} className="text-accent" /> : <List size={12} className="text-muted" />}
                     {field.name}
                     <span className="text-[10px] text-muted">{field.role}</span>
                   </li>
@@ -681,14 +681,14 @@ export function AnalysisWorkspace() {
         )}
       </div>
 
-      <div className="flex items-center gap-1 border-t border-border bg-[#e9e9e9] px-2 py-1">
+      <div className="flex items-center gap-1 border-t border-border bg-background px-2 py-1">
         {sheets.map((sheet, index) => (
           <button
             key={sheet.id}
             type="button"
             onClick={() => setActive(index)}
             className={`rounded-t-sm px-3 py-1 text-xs ${
-              index === active ? "bg-white font-semibold text-navy" : "text-muted hover:bg-white/70"
+              index === active ? "bg-surface font-semibold text-accent" : "text-muted hover:bg-surface/70"
             }`}
           >
             {sheet.name}
@@ -705,12 +705,12 @@ export function AnalysisWorkspace() {
             setSheets((current) => [...current, next]);
             setActive(sheets.length);
           }}
-          className="rounded-sm p-1 text-muted hover:bg-white"
+          className="rounded-sm p-1 text-muted hover:bg-surface"
           title="New sheet"
         >
           <Plus size={14} />
         </button>
-        <Link href="/upload" className="ml-auto text-[11px] text-navy hover:underline">
+        <Link href="/upload" className="ml-auto text-[11px] text-accent hover:underline">
           <span className="inline-flex items-center gap-1">
             <Upload size={12} /> Change source
           </span>
@@ -740,12 +740,12 @@ function FieldChip({ field, onClick }: { field: FieldInfo; onClick: () => void }
         event.dataTransfer.setData("text/kind", field.kind);
       }}
       onClick={onClick}
-      className="mb-0.5 flex w-full items-center gap-1 rounded-sm px-1 py-0.5 text-left text-xs hover:bg-white"
+      className="mb-0.5 flex w-full items-center gap-1 rounded-sm px-1 py-0.5 text-left text-xs hover:bg-surface"
     >
       {field.role === "time" ? (
-        <Calendar size={11} className="text-navy" />
+        <Calendar size={11} className="text-accent" />
       ) : field.kind === "measure" ? (
-        <Sigma size={11} className="text-navy" />
+        <Sigma size={11} className="text-accent" />
       ) : (
         <List size={11} className="text-muted" />
       )}
@@ -763,7 +763,7 @@ function ModelCard({ title, items }: { title: string; items: FieldInfo[] }) {
       ) : (
         items.map((item) => (
           <p key={item.name} className="mt-2 flex items-center gap-1 text-sm">
-            <Palette size={12} className="text-navy" />
+            <Palette size={12} className="text-accent" />
             {item.name}
           </p>
         ))

@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Download, FileSpreadsheet, FileText, Presentation, ScrollText } from "lucide-react";
-import { toolbarButtonClass } from "@/components/filters/FilterBar";
 import { recordsToRawRows, type RawCsvRow } from "@/lib/csv";
 import { buildExportModel, type AnalysisExportSlice } from "@/lib/export-model";
 import { useFilters } from "@/lib/filters-context";
@@ -105,71 +104,61 @@ export function ExportMenu({
     }
   }
 
-  const label =
-    busy === "xlsx"
-      ? "Excel…"
-      : busy === "pptx"
-        ? "PowerPoint…"
-        : busy === "pdf"
-          ? "PDF…"
-          : busy === "brief"
-            ? "Brief…"
-            : "Export";
-
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} className="relative flex items-center gap-2">
+      <button
+        type="button"
+        onClick={() => void exportAs("brief")}
+        disabled={Boolean(busy)}
+        className="btn-press btn-primary min-h-11 px-3 text-sm"
+      >
+        <ScrollText size={16} />
+        {busy === "brief" ? "Brief…" : "Decision brief"}
+      </button>
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
         disabled={Boolean(busy)}
-        className={toolbarButtonClass}
+        className="btn-press btn-secondary min-h-11 px-3 text-sm"
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-label="More export formats"
       >
-        <Download size={16} className="text-navy" />
-        {label}
+        <Download size={16} className="text-accent" />
+        {busy && busy !== "brief" ? "Export…" : "Export"}
         <ChevronDown size={14} className="text-muted" />
       </button>
       {open ? (
         <div
           role="menu"
-          className="absolute right-0 z-30 mt-1 w-52 overflow-hidden rounded-md border border-border bg-white py-1 shadow-lg"
+          className="menu-enter absolute right-0 top-full z-30 mt-1 w-52 overflow-hidden rounded-[10px] border border-border bg-surface py-1"
         >
           <button
             type="button"
             role="menuitem"
             onClick={() => void exportAs("xlsx")}
-            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-background"
+            className="btn-press flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-background"
           >
-            <FileSpreadsheet size={15} className="text-navy" />
+            <FileSpreadsheet size={15} className="text-accent" />
             Excel
           </button>
           <button
             type="button"
             role="menuitem"
             onClick={() => void exportAs("pptx")}
-            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-background"
+            className="btn-press flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-background"
           >
-            <Presentation size={15} className="text-navy" />
+            <Presentation size={15} className="text-accent" />
             PowerPoint
           </button>
           <button
             type="button"
             role="menuitem"
             onClick={() => void exportAs("pdf")}
-            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-background"
+            className="btn-press flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-background"
           >
-            <FileText size={15} className="text-navy" />
+            <FileText size={15} className="text-accent" />
             PDF
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => void exportAs("brief")}
-            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-background"
-          >
-            <ScrollText size={15} className="text-navy" />
-            Decision brief
           </button>
         </div>
       ) : null}

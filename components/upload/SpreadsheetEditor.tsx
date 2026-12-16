@@ -218,7 +218,7 @@ function RibbonBtn({
       disabled={disabled}
       onClick={onClick}
       className={`inline-flex h-7 w-7 items-center justify-center rounded-sm text-foreground transition-colors duration-150 hover:bg-background disabled:opacity-40 ${
-        active ? "bg-navy/10 text-navy" : ""
+        active ? "bg-active text-active-text" : ""
       }`}
     >
       {children}
@@ -736,10 +736,10 @@ export function SpreadsheetEditor({
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="flex min-h-screen flex-col bg-background">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-2">
         <div>
-          <p className="text-xs font-medium uppercase tracking-[0.14em] text-navy">
+          <p className="text-xs font-medium uppercase tracking-[0.14em] text-accent">
             Vouchly
           </p>
           <h1 className="text-base font-semibold text-foreground">Edit data</h1>
@@ -762,9 +762,9 @@ export function SpreadsheetEditor({
         </div>
       </div>
 
-      <div className="border-b border-border bg-[#f3f2f1]">
+      <div className="border-b border-border bg-background">
         <div className="flex gap-4 px-3 pt-2 text-xs font-medium">
-          <span className="border-b-2 border-navy pb-1 text-navy">Home</span>
+          <span className="border-b-2 border-accent pb-1 text-accent">Home</span>
         </div>
         <div className="flex flex-wrap items-stretch gap-0 px-2 py-2">
           <RibbonGroup label="Undo">
@@ -797,7 +797,7 @@ export function SpreadsheetEditor({
             <select
               value={activeStyle.fontFamily ?? "Calibri"}
               onChange={(event) => patchStyles((style) => ({ ...style, fontFamily: event.target.value }))}
-              className="h-7 max-w-[7.5rem] rounded-sm border border-border bg-white px-1 text-xs"
+              className="h-7 max-w-[7.5rem] rounded-sm border border-border bg-surface px-1 text-xs"
             >
               {FONTS.map((font) => (
                 <option key={font}>{font}</option>
@@ -808,7 +808,7 @@ export function SpreadsheetEditor({
               onChange={(event) =>
                 patchStyles((style) => ({ ...style, fontSize: Number(event.target.value) }))
               }
-              className="h-7 rounded-sm border border-border bg-white px-1 text-xs"
+              className="h-7 rounded-sm border border-border bg-surface px-1 text-xs"
             >
               {SIZES.map((size) => (
                 <option key={size} value={size}>
@@ -886,7 +886,7 @@ export function SpreadsheetEditor({
                   numberFormat: event.target.value as CellStyle["numberFormat"],
                 }))
               }
-              className="h-7 rounded-sm border border-border bg-white px-1 text-xs"
+              className="h-7 rounded-sm border border-border bg-surface px-1 text-xs"
             >
               <option value="general">General</option>
               <option value="number">Number</option>
@@ -1016,7 +1016,7 @@ export function SpreadsheetEditor({
               gridRef.current?.focus();
             }
           }}
-          className="h-7 flex-1 rounded-sm border border-navy bg-white px-2 text-sm outline-none"
+          className="h-7 flex-1 rounded-sm border border-accent bg-surface px-2 text-sm outline-none"
         />
       </div>
 
@@ -1041,7 +1041,7 @@ export function SpreadsheetEditor({
         <table className="w-max min-w-full border-collapse text-left text-sm">
           <thead className="sticky top-0 z-10">
             <tr>
-              <th className="sticky left-0 z-20 border border-border bg-[#eee] px-2 py-1 text-[10px] text-muted">
+              <th className="sticky left-0 z-20 border border-border bg-track px-2 py-1 text-[10px] text-muted">
                 #
               </th>
               {headers.map((header, col) => (
@@ -1054,7 +1054,7 @@ export function SpreadsheetEditor({
                     setHeaderDraft(header);
                   }}
                   className={`min-w-[8.5rem] border border-border px-2 py-1 text-xs font-semibold ${
-                    tableOn ? "bg-navy text-white" : "bg-[#eee] text-foreground"
+                    tableOn ? "bg-primary text-primary-text" : "bg-track text-foreground"
                   }`}
                 >
                   {headerEditCol === col ? (
@@ -1089,7 +1089,7 @@ export function SpreadsheetEditor({
               const rowOk = !stillFailing.has(`r${row}`);
               return (
                 <tr key={`r${row}`}>
-                  <td className="sticky left-0 z-10 border border-border bg-[#f8f8f8] px-2 py-1 text-[10px] text-muted">
+                  <td className="sticky left-0 z-10 border border-border bg-track px-2 py-1 text-[10px] text-muted">
                     {visual + 1}
                   </td>
                   {headers.map((header, col) => {
@@ -1176,7 +1176,7 @@ export function SpreadsheetEditor({
         </table>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-[#f3f2f1] px-3 py-1 text-[11px] text-muted">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-background px-3 py-1 text-[11px] text-muted">
         <span>Ready · {headers.length} columns from this file · {rows.length} rows</span>
         <span>{matches.length > 0 ? `${matches.length} find matches` : `${visibleIndexes.length} rows shown`}</span>
       </div>

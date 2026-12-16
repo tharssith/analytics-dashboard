@@ -4,7 +4,7 @@ const COLORS: Record<RagStatus | "neutral", string> = {
   green: "bg-rag-green",
   amber: "bg-rag-amber",
   red: "bg-rag-red",
-  neutral: "bg-slate-300",
+  neutral: "bg-muted",
 };
 
 export function StatusDot({

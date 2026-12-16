@@ -23,7 +23,7 @@ export function WhatIfSlider({
   const result = applyReferralBonus(input, bonusPct);
 
   return (
-    <div className="flex h-full flex-col rounded-lg border border-border bg-card p-5">
+    <div className="card-hover flex h-full flex-col rounded-2xl border border-border bg-surface p-5">
       <h2 className="text-sm font-semibold text-foreground">Referral what-if</h2>
       <p className="mt-1 text-xs leading-5 text-muted">
         Shift hiring mix toward referrals. Each extra percentage point is treated
@@ -41,9 +41,9 @@ export function WhatIfSlider({
             step={1}
             value={bonusPct}
             onChange={(event) => onChange(Number(event.target.value))}
-            className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-navy"
+            className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-track accent-primary"
           />
-          <span className="w-10 text-right text-sm font-semibold text-navy">
+          <span className="w-10 text-right text-sm font-semibold text-accent">
             +{bonusPct}
           </span>
         </div>

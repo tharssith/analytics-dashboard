@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { updatePasswordAction } from "@/app/login/actions";
 
 const inputClass =
-  "h-9 w-full rounded-md border border-border bg-white px-3 text-sm text-foreground outline-none transition-colors duration-150 placeholder:text-muted focus:border-navy";
+  "h-11 w-full rounded-[10px] border border-border bg-surface px-3 text-sm text-foreground outline-none transition-[border-color,background-color] duration-[var(--dur-fast)] ease-[var(--ease-out)] placeholder:text-muted focus:border-accent";
 
 export function UpdatePasswordForm() {
   const [state, formAction, pending] = useActionState(updatePasswordAction, null);
@@ -37,7 +37,7 @@ export function UpdatePasswordForm() {
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex h-9 w-full items-center justify-center rounded-md bg-navy px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-navy/90 disabled:cursor-not-allowed disabled:opacity-40"
+        className="btn-press btn-primary w-full disabled:cursor-not-allowed disabled:opacity-40"
       >
         {pending ? "Saving…" : "Save password and continue"}
       </button>

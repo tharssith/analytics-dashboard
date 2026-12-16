@@ -5,10 +5,10 @@ import {
   type ExportModel,
 } from "@/lib/export-model";
 
-const NAVY = "1B365D";
-const GREEN = "5B8A72";
-const RED = "C45C5C";
-const AMBER = "C4923A";
+const NAVY = "5048E5";
+const GREEN = "15803D";
+const RED = "C2410C";
+const AMBER = "C2410C";
 
 function baseName(model: ExportModel): string {
   return `${fileSafe(model.filename)}-${fileSafe(model.kindLabel)}-${exportStamp()}`;

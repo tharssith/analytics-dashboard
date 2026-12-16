@@ -6,6 +6,7 @@ import { FiltersProvider } from "@/lib/filters-context";
 import { getOrSeedHrRecords } from "@/lib/hr-store";
 import { getStoredDataset } from "@/lib/dataset-store";
 import { AppErrorToast } from "@/components/ui/AppErrorToast";
+import { AppShell } from "@/components/shell/AppShell";
 import { auth } from "@/lib/auth/server";
 import { isNeonAuthConfigured } from "@/lib/auth/env";
 
@@ -45,7 +46,7 @@ async function RecordsShell({ children }: { children: React.ReactNode }) {
       initialDataset={stored.dataset}
     >
       <AppErrorToast />
-      {children}
+      <AppShell>{children}</AppShell>
     </FiltersProvider>
   );
 }

@@ -22,7 +22,7 @@ function cellClass(failing: boolean, pending: boolean, editing: boolean): string
   if (pending) {
     return `${base} border border-rag-amber bg-rag-amber-bg`;
   }
-  if (editing) return `${base} border border-navy bg-white`;
+  if (editing) return `${base} border border-accent bg-surface`;
   return `${base} border border-transparent hover:bg-background/80`;
 }
 
@@ -144,7 +144,7 @@ export function ManualFixTable({
       </div>
       <div className="max-h-[calc(100vh-18rem)] overflow-x-auto overflow-y-auto">
         <table className="w-max min-w-full border-collapse text-left">
-          <thead className="sticky top-0 z-10 bg-white">
+          <thead className="sticky top-0 z-10 bg-surface">
             <tr className="border-b border-border">
               <th className="whitespace-nowrap px-3 py-3 text-xs font-medium text-muted">
                 status

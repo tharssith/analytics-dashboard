@@ -3,17 +3,16 @@
 import Link from "next/link";
 import { ArrowLeft, BarChart3, X } from "lucide-react";
 import type { ReactNode } from "react";
-import { LogoutButton } from "@/components/filters/LogoutButton";
 import { dataset as companyDataset, uniqueMonths } from "@/lib/data";
 import { uniqueGenericMonths, KIND_LABELS } from "@/lib/dataset";
 import { useFilters } from "@/lib/filters-context";
 import type { DepartmentFilter } from "@/lib/types";
 
 export const toolbarButtonClass =
-  "inline-flex h-9 items-center gap-2 rounded-md border border-border bg-white px-3 text-sm font-medium text-foreground transition-colors duration-150 hover:border-navy/40 hover:bg-background/80";
+  "btn-press btn-secondary min-h-11 px-3 text-sm";
 
 const selectClass =
-  "h-9 w-full rounded-md border border-border bg-white px-2.5 text-sm font-medium text-foreground outline-none transition-colors duration-150 focus:border-navy";
+  "h-11 w-full rounded-[10px] border border-border bg-surface px-2.5 text-sm font-medium text-foreground outline-none transition-[border-color,background-color] duration-[var(--dur-fast)] ease-[var(--ease-out)] focus:border-accent";
 
 export function FilterBar({
   actionHref,
@@ -115,7 +114,7 @@ export function FilterBar({
         <button
           type="button"
           onClick={() => setDepartment("All")}
-          className="inline-flex h-9 items-center gap-2 rounded-md bg-navy px-3 text-xs font-medium text-white transition-colors duration-150 hover:bg-navy/90"
+          className="btn-press btn-primary min-h-11 px-3 text-xs"
         >
           Filtered: {filters.department}
           <X size={14} strokeWidth={2} />
@@ -125,14 +124,13 @@ export function FilterBar({
       <div className="flex w-full flex-wrap items-center gap-3 sm:ml-auto sm:w-auto">
         <Link href={actionHref} className={toolbarButtonClass}>
           {actionIcon === "back" ? (
-            <ArrowLeft size={16} className="text-navy" />
+            <ArrowLeft size={16} className="text-accent" />
           ) : (
-            <BarChart3 size={16} className="text-navy" />
+            <BarChart3 size={16} className="text-accent" />
           )}
           {actionLabel}
         </Link>
         {extraActions}
-        <LogoutButton />
         <p className="text-xs text-muted">
           {dataset?.filename
             ? `${KIND_LABELS[dataset.kind]} · ${dataset.filename}`

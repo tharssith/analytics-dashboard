@@ -2,88 +2,102 @@
 
 import { ChevronDown } from "lucide-react";
 import { Line, LineChart, ResponsiveContainer } from "recharts";
+import { LogoMark } from "@/components/brand/Logo";
+import { CountUp } from "@/components/motion/CountUp";
 import { StatusDot } from "@/components/ui/StatusDot";
+import { useChartPalette } from "@/lib/theme-colors";
+import { useReducedMotion } from "@/lib/motion";
 import type { KpiTileModel, RagStatus } from "@/lib/types";
 
-const STROKE: Record<RagStatus | "neutral", string> = {
-  green: "#5B8A72",
-  amber: "#C4923A",
-  red: "#C45C5C",
-  neutral: "#94A3B8",
-};
-
-const SURFACE: Record<RagStatus | "neutral", string> = {
-  green: "bg-rag-green-bg",
-  amber: "bg-rag-amber-bg",
-  red: "bg-rag-red-bg",
-  neutral: "bg-slate-100",
+const STROKE_KEY: Record<RagStatus | "neutral", keyof ReturnType<typeof useChartPalette>> = {
+  green: "good",
+  amber: "warn",
+  red: "bad",
+  neutral: "muted",
 };
 
 export function KpiTile({
   tile,
   expanded,
   onToggle,
+  usedRowCount,
+  sourceRowCount,
 }: {
   tile: KpiTileModel;
   expanded: boolean;
   onToggle: () => void;
+  usedRowCount?: number;
+  sourceRowCount?: number;
 }) {
-  const interactive = true;
-  const className = [
-    "flex w-full min-w-0 flex-col gap-3 p-4 text-left transition-colors",
-    "cursor-pointer hover:bg-background/80",
-  ].join(" ");
+  const palette = useChartPalette();
+  const reduced = useReducedMotion();
+  const stroke = palette[STROKE_KEY[tile.status]];
+  const deltaClass =
+    tile.status === "green"
+      ? "text-good"
+      : tile.status === "red"
+        ? "text-bad"
+        : tile.status === "amber"
+          ? "text-warn"
+          : "text-muted";
 
   const body = (
     <>
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2">
           <StatusDot status={tile.status} />
-          <p className="text-xs font-medium text-muted">{tile.label}</p>
+          <p className="text-sm font-medium text-muted">{tile.label}</p>
         </div>
-        {interactive ? (
-          <ChevronDown
-            size={16}
-            className={`text-muted transition-transform duration-300 ${expanded ? "rotate-180" : ""}`}
-          />
-        ) : null}
+        <ChevronDown
+          size={16}
+          className={`text-muted transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] ${
+            expanded ? "rotate-180" : ""
+          }`}
+        />
       </div>
 
       <div>
-        <p className="text-2xl font-semibold tracking-tight text-foreground">
-          {tile.display}
+        <p
+          className="text-[32px] font-semibold leading-none tracking-tight text-foreground tabular-nums"
+          style={{ fontFamily: "var(--font-display)" }}
+        >
+          <CountUp display={tile.display} />
         </p>
-        <p className="mt-1 text-xs text-muted">{tile.context}</p>
+        <p className={`mt-2 text-sm ${deltaClass}`}>{tile.context}</p>
       </div>
 
-      <div className={`-mx-1 h-10 min-w-0 rounded ${SURFACE[tile.status]}`}>
+      <div className="h-10 min-w-0 rounded-lg bg-track/60">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart
-            data={tile.sparkline}
-            margin={{ top: 8, right: 8, left: 8, bottom: 8 }}
-          >
+          <LineChart data={tile.sparkline} margin={{ top: 8, right: 8, left: 8, bottom: 8 }}>
             <Line
               type="monotone"
               dataKey="value"
-              stroke={STROKE[tile.status]}
+              stroke={stroke}
               strokeWidth={1.5}
               dot={false}
-              isAnimationActive={false}
+              isAnimationActive={!reduced}
+              animationDuration={700}
+              animationEasing="ease-out"
             />
           </LineChart>
         </ResponsiveContainer>
       </div>
+
+      {usedRowCount != null && sourceRowCount != null ? (
+        <div className="mt-1 flex items-center gap-2 border-t border-border pt-3 text-xs text-muted">
+          <LogoMark size={16} />
+          <span>
+            {usedRowCount.toLocaleString("en-US")} of {sourceRowCount.toLocaleString("en-US")} rows used
+          </span>
+        </div>
+      ) : null}
     </>
   );
-
-  if (!interactive) {
-    return <div className={className}>{body}</div>;
-  }
 
   return (
     <button
       type="button"
-      className={className}
+      className="btn-press flex w-full min-w-0 flex-col gap-3 p-0 text-left"
       onClick={onToggle}
       aria-expanded={expanded}
     >

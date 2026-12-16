@@ -96,7 +96,7 @@ export function DownloadReportButton() {
         disabled={busy}
         className={toolbarButtonClass}
       >
-        <Download size={16} className="text-navy" />
+        <Download size={16} className="text-accent" />
         {busy ? "Preparing…" : "Download Report"}
       </button>
 
@@ -106,7 +106,7 @@ export function DownloadReportButton() {
             ref={snapshotRef}
             className="w-[900px] bg-background p-8 text-foreground"
           >
-            <p className="text-xs font-medium uppercase tracking-[0.14em] text-navy">
+            <p className="text-xs font-medium uppercase tracking-[0.14em] text-accent">
               {dataset.company.industry}
             </p>
             <h1 className="mt-1 text-2xl font-semibold tracking-tight">

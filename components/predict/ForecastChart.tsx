@@ -11,6 +11,8 @@ import {
   YAxis,
 } from "recharts";
 import { forecastHeadcount } from "@/lib/forecast";
+import { useReducedMotion } from "@/lib/motion";
+import { useChartPalette } from "@/lib/theme-colors";
 import type { MonthlyPoint } from "@/lib/types";
 
 export function ForecastChart({
@@ -23,14 +25,20 @@ export function ForecastChart({
   onInspect?: () => void;
 }) {
   const forecast = forecastHeadcount(series);
+  const palette = useChartPalette();
+  const reduced = useReducedMotion();
 
   if (!forecast) {
     return (
-      <div className="flex h-72 items-center justify-center rounded-lg border border-border bg-card p-5 text-sm text-muted">
+      <div className="card-hover flex h-72 items-center justify-center rounded-2xl border border-border bg-surface p-5 text-sm text-muted">
         Need at least three months in the current filter to draw a trend line.
       </div>
     );
   }
+
+  const lastActualIndex = forecast.points.reduce((last, point, index) => {
+    return point.actual == null ? last : index;
+  }, -1);
 
   return (
     <div
@@ -40,14 +48,12 @@ export function ForecastChart({
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") onInspect?.();
       }}
-      className={`w-full rounded-lg border bg-card p-5 text-left ${
-        selected ? "border-navy" : "border-border"
+      className={`card-hover w-full rounded-2xl border bg-surface p-5 text-left ${
+        selected ? "border-accent" : "border-border"
       }`}
     >
       <div className="mb-4">
-        <h2 className="text-sm font-semibold text-foreground">
-          Headcount outlook
-        </h2>
+        <h2 className="text-sm font-semibold text-foreground">Headcount outlook</h2>
         <p className="mt-1 text-xs text-muted">
           Six-month trend line with a 95% prediction band that widens further out.
           Click to see the rows that swing this forecast.
@@ -55,21 +61,18 @@ export function ForecastChart({
       </div>
       <div className="h-72">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart
-            data={forecast.points}
-            margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
-          >
-            <CartesianGrid stroke="#E2E8F0" vertical={false} />
+          <ComposedChart data={forecast.points} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+            <CartesianGrid stroke={palette.border} vertical={false} />
             <XAxis
               dataKey="label"
-              tick={{ fill: "#64748B", fontSize: 11 }}
-              axisLine={{ stroke: "#E2E8F0" }}
+              tick={{ fill: palette.muted, fontSize: 11 }}
+              axisLine={{ stroke: palette.border }}
               tickLine={false}
               interval="preserveStartEnd"
               minTickGap={28}
             />
             <YAxis
-              tick={{ fill: "#64748B", fontSize: 12 }}
+              tick={{ fill: palette.muted, fontSize: 12 }}
               axisLine={false}
               tickLine={false}
               width={44}
@@ -77,8 +80,10 @@ export function ForecastChart({
             />
             <Tooltip
               contentStyle={{
-                border: "1px solid #E2E8F0",
-                borderRadius: 8,
+                background: palette.surface,
+                border: `1px solid ${palette.border}`,
+                borderRadius: 10,
+                color: palette.text,
                 fontSize: 12,
               }}
               formatter={(value, name) => {
@@ -103,7 +108,9 @@ export function ForecastChart({
               stackId="band"
               stroke="none"
               fill="transparent"
-              isAnimationActive={false}
+              isAnimationActive={!reduced}
+              animationDuration={420}
+              animationBegin={700}
               connectNulls={false}
             />
             <Area
@@ -111,27 +118,39 @@ export function ForecastChart({
               dataKey="range"
               stackId="band"
               stroke="none"
-              fill="#1B365D"
-              fillOpacity={0.12}
-              isAnimationActive={false}
+              fill={palette.band}
+              fillOpacity={1}
+              isAnimationActive={!reduced}
+              animationDuration={420}
+              animationBegin={700}
               connectNulls={false}
             />
             <Line
               type="monotone"
               dataKey="actual"
-              stroke="#1B365D"
+              stroke={palette.accent}
               strokeWidth={2}
-              dot={false}
-              isAnimationActive={false}
+              isAnimationActive={!reduced}
+              animationDuration={700}
+              animationEasing="ease-out"
+              dot={(props) => {
+                const { cx, cy, index, key } = props;
+                if (index !== lastActualIndex || cx == null || cy == null) {
+                  return <g key={key} />;
+                }
+                return <circle key={key} cx={cx} cy={cy} r={4} fill={palette.spark} />;
+              }}
             />
             <Line
               type="monotone"
               dataKey="forecast"
-              stroke="#1B365D"
+              stroke={palette.accent}
               strokeWidth={2}
               strokeDasharray="5 4"
               dot={false}
-              isAnimationActive={false}
+              isAnimationActive={!reduced}
+              animationDuration={700}
+              animationEasing="ease-out"
               connectNulls
             />
           </ComposedChart>

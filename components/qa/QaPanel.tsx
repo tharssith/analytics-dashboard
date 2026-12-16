@@ -85,14 +85,14 @@ export function QaPanel({ configured }: { configured: boolean }) {
           type="button"
           aria-label="Dismiss ask panel"
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 z-30 bg-foreground/20 xl:hidden"
+          className="fixed inset-0 z-30 bg-background/70 backdrop-blur-[12px] xl:hidden"
         />
       ) : null}
 
       <aside
-        className={`fixed inset-x-0 bottom-0 z-40 flex flex-col border-t border-border bg-white transition-[height] duration-200 xl:sticky xl:top-0 xl:z-auto xl:w-[340px] xl:shrink-0 xl:border-t-0 xl:border-l ${
+        className={`fixed inset-x-0 bottom-0 z-40 flex flex-col border-t border-border bg-surface transition-[height] duration-[var(--dur-base)] ease-[var(--ease-out)] xl:sticky xl:top-0 xl:z-auto xl:w-[340px] xl:shrink-0 xl:border-t-0 xl:border-l ${
           mobileOpen ? "h-[min(72vh,36rem)]" : "h-12"
-        } xl:h-screen`}
+        } xl:h-[calc(100vh-3.5rem)]`}
       >
         <button
           type="button"
@@ -101,13 +101,13 @@ export function QaPanel({ configured }: { configured: boolean }) {
           aria-expanded={mobileOpen}
         >
           <span className="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
-            <MessageSquare size={16} className="text-navy" />
+            <MessageSquare size={16} className="text-accent" />
             Ask the data
           </span>
           {mobileOpen ? (
-            <ChevronDown size={16} className="text-navy" />
+            <ChevronDown size={16} className="text-accent" />
           ) : (
-            <ChevronUp size={16} className="text-navy" />
+            <ChevronUp size={16} className="text-accent" />
           )}
         </button>
 
@@ -143,13 +143,13 @@ export function QaPanel({ configured }: { configured: boolean }) {
                 key={`${message.role}-${index}`}
                 className={
                   message.role === "user"
-                    ? "ml-6 rounded-md bg-navy px-3 py-2 text-xs leading-5 text-white"
+                    ? "ml-6 rounded-[10px] bg-primary px-3 py-2 text-xs leading-5 text-primary-text"
                     : "mr-2 rounded-md border border-border bg-background px-3 py-2 text-xs leading-5 text-foreground"
                 }
               >
                 <p className="whitespace-pre-wrap">{message.text}</p>
                 {message.role === "assistant" && message.basedOn ? (
-                  <p className="mt-2 inline-flex rounded-full bg-white px-2 py-0.5 text-[10px] font-medium tracking-wide text-muted">
+                  <p className="mt-2 inline-flex rounded-full bg-surface px-2 py-0.5 text-[10px] font-medium tracking-wide text-muted">
                     {message.basedOn}
                   </p>
                 ) : null}
@@ -158,8 +158,8 @@ export function QaPanel({ configured }: { configured: boolean }) {
 
             {pending ? (
               <div className="mr-2 animate-pulse rounded-md border border-border bg-background px-3 py-3">
-                <div className="h-2.5 w-3/4 rounded bg-slate-200" />
-                <div className="mt-2 h-2.5 w-1/2 rounded bg-slate-200" />
+                <div className="h-2.5 w-3/4 rounded bg-track" />
+                <div className="mt-2 h-2.5 w-1/2 rounded bg-track" />
               </div>
             ) : null}
 
@@ -177,12 +177,12 @@ export function QaPanel({ configured }: { configured: boolean }) {
                 placeholder={
                   configured ? "Ask about the current slice…" : "API key required"
                 }
-                className="min-h-[72px] w-full resize-none rounded-md border border-border bg-white px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted focus:border-navy disabled:bg-background disabled:text-muted"
+                className="min-h-[72px] w-full resize-none rounded-[10px] border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted focus:border-accent disabled:bg-background disabled:text-muted"
               />
               <button
                 type="submit"
                 disabled={!configured || pending || !question.trim()}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-navy text-white transition-colors duration-150 hover:bg-navy/90 disabled:cursor-not-allowed disabled:opacity-40"
+                className="btn-press btn-primary h-11 w-11 shrink-0 p-0 disabled:cursor-not-allowed disabled:opacity-40"
                 aria-label="Send question"
               >
                 <Send size={16} />

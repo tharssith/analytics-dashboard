@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AlertTriangle, Check } from "lucide-react";
 import type { DatasetClaim } from "@/lib/claims";
 import { claimFromProvenance } from "@/lib/claims";
 import type { ProvenanceResult } from "@/lib/provenance";
@@ -36,10 +37,10 @@ export function ProvenancePanel({
   }
 
   return (
-    <div className={compact ? "border-t border-border px-3 py-2" : "border-t border-border px-4 py-4"}>
+    <div className={compact ? "border-t border-border px-3 py-2" : "border-t border-border px-1 py-4"}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-navy">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-accent">
             Provenance
           </p>
           <p className="mt-1 text-sm leading-6 text-foreground">{provenance.narrative}</p>
@@ -48,7 +49,7 @@ export function ProvenancePanel({
           type="button"
           onClick={() => void persist()}
           disabled={busy}
-          className="inline-flex h-7 items-center rounded-md border border-border bg-white px-2 text-[11px] font-medium text-foreground hover:border-navy/40"
+          className="btn-press btn-secondary h-8 px-2 text-[11px]"
         >
           {saved ? "Claim saved" : busy ? "Saving…" : "Watch this claim"}
         </button>
@@ -120,18 +121,51 @@ export function SecondOpinionCard({
     );
   }
   return (
-    <div className="rounded-md border border-navy/20 bg-white p-3">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-navy">
-        Second opinion
-      </p>
-      <p className="mt-1 text-sm font-medium leading-6 text-foreground">
-        {provenance.metricLabel} is {provenance.formatted}.
-      </p>
-      <p className="mt-1 text-sm leading-6 text-foreground">{provenance.narrative}</p>
-      <p className="mt-2 text-xs text-muted">
-        Story now: {provenance.storyBefore}. Without swing rows: {provenance.storyAfter}.
-      </p>
+    <div className="card-hover rounded-2xl border border-border bg-surface p-5">
+      <div className="flex items-start gap-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-active">
+          <Check size={18} className="text-active-text" />
+        </div>
+        <div className="min-w-0">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-accent">
+            Second opinion
+          </p>
+          <p className="mt-1 text-sm font-medium leading-6 text-foreground">
+            {provenance.metricLabel} is {provenance.formatted}.
+          </p>
+          <p className="mt-1 text-sm leading-6 text-foreground">{provenance.narrative}</p>
+          <p className="mt-2 text-xs text-muted">
+            Story now: {provenance.storyBefore}. Without swing rows: {provenance.storyAfter}.
+          </p>
+        </div>
+      </div>
       <ProvenancePanel provenance={provenance} spec={spec} custom={custom} compact />
+    </div>
+  );
+}
+
+export function ContradictionWatchCard() {
+  const { claimAlerts } = useFilters();
+  const broken = claimAlerts.filter((item) => !item.stillTrue);
+  const items = broken.length > 0 ? broken : claimAlerts;
+
+  return (
+    <div className="card-hover rounded-2xl border border-border bg-surface p-5">
+      <div className="flex items-start gap-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-warn-bg">
+          <AlertTriangle size={18} className="text-warn" />
+        </div>
+        <div className="min-w-0">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-warn">
+            Contradiction watch
+          </p>
+          <p className="mt-1 text-sm leading-6 text-foreground">
+            {items.length > 0
+              ? items.map((item) => item.message).join(" ")
+              : "Save a claim to recheck it on the next upload."}
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

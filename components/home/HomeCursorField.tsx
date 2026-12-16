@@ -67,7 +67,7 @@ export function HomeCursorField() {
       aria-hidden
       className="home-cursor-field pointer-events-none fixed inset-0 overflow-hidden"
     >
-      <div className="absolute inset-0 bg-[linear-gradient(to_bottom,#08111f,#0b1528_40%,#08111f)]" />
+      <div className="absolute inset-0 bg-background" />
       <div className="home-cursor-spot absolute inset-0" />
       <div className="home-cursor-core absolute inset-0" />
       <div ref={gridRef} className="absolute -inset-8">

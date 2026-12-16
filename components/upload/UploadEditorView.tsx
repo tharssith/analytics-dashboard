@@ -176,7 +176,7 @@ export function UploadEditorView() {
   }
 
   if (draft === undefined) {
-    return <div className="min-h-screen bg-white" />;
+    return <div className="min-h-screen bg-background" />;
   }
 
   if (!draft) {

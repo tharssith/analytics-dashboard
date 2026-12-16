@@ -62,7 +62,7 @@ export type VizResult = {
   title: string;
 };
 
-const PALETTE = ["#1b365d", "#5b8a72", "#c4923a", "#c45c5c", "#64748b", "#3d5a80", "#8a6d5b"];
+const PALETTE = ["#5048E5", "#A5A6FF", "#FF6B4A", "#4ADE80", "#C2410C", "#15803D", "#FFB4A2"];
 
 export const VISUAL_PALETTE = PALETTE;
 

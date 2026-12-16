@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { VouchlyLogo } from "@/components/brand/VouchlyLogo";
 import { FilterBar, toolbarButtonClass } from "@/components/filters/FilterBar";
 import { Card } from "@/components/ui/Card";
 import { AiFixReview, type SuggestedFix } from "@/components/upload/AiFixReview";
@@ -606,7 +605,9 @@ export function UploadDataView() {
     <div className="min-h-screen overflow-x-hidden bg-background px-4 py-6 sm:px-6 lg:px-8">
       <header className="mb-6">
         <div className="mt-1">
-          <VouchlyLogo href="/" variant="lockup" theme="light" size="md" />
+          <h1 className="text-2xl font-semibold tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
+            Upload data
+          </h1>
         </div>
         <p className="mt-1 text-sm text-muted">
           Upload data — it is saved to your account automatically. Log out and
@@ -677,7 +678,7 @@ export function UploadDataView() {
           <input
             type="file"
             accept=".csv,.xlsx,.xls,.xlsm,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
-            className="text-sm text-foreground file:mr-3 file:h-9 file:rounded-md file:border file:border-border file:bg-white file:px-3 file:text-sm file:font-medium file:text-foreground file:transition-colors file:duration-150 hover:file:border-navy/40 hover:file:bg-background/80"
+            className="text-sm text-foreground file:mr-3 file:h-11 file:rounded-[10px] file:border file:border-border file:bg-surface file:px-3 file:text-sm file:font-medium file:text-foreground file:transition-colors file:duration-150 hover:file:border-accent/40 hover:file:bg-background/80"
             onChange={(event) => {
               const file = event.target.files?.[0];
               if (file) void onFile(file);

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { KpiTile } from "@/components/monitor/KpiTile";
 import { GenericBreakdownChart, GenericTrendChart } from "@/components/dataset/GenericCharts";
 import { Card } from "@/components/ui/Card";
-import { SecondOpinionCard, ProvenancePanel } from "@/components/provenance/ProvenancePanel";
+import { ContradictionWatchCard, SecondOpinionCard, ProvenancePanel } from "@/components/provenance/ProvenancePanel";
 import { KIND_LABELS, computeGenericAnalytics, type StoredDataset } from "@/lib/dataset";
 import type { RawCsvRow } from "@/lib/csv";
 import { useFilters } from "@/lib/filters-context";
@@ -43,6 +43,8 @@ export function GenericAnalyticsView({
               <KpiTile
                 tile={{ ...tile, expandable: true }}
                 expanded={isOpen}
+                usedRowCount={metricFor(tile.id)?.usedRowCount}
+                sourceRowCount={metricFor(tile.id)?.sourceRowCount}
                 onToggle={() => setInspected((current) => (current === tile.id ? null : tile.id))}
               />
               <ProvenancePanel open={isOpen} provenance={metricFor(tile.id)} />
@@ -78,6 +80,14 @@ export function GenericAnalyticsView({
               <SecondOpinionCard provenance={chartProvenance} />
             </div>
           ) : null}
+        </div>
+      </div>
+      <div className="mt-6 grid grid-cols-12 gap-4">
+        <div className="col-span-12 lg:col-span-8">
+          {inspected ? null : <SecondOpinionCard provenance={chartProvenance} />}
+        </div>
+        <div className="col-span-12 lg:col-span-4">
+          <ContradictionWatchCard />
         </div>
       </div>
       <p className="mt-4 text-xs text-muted">

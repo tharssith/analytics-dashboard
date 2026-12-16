@@ -25,7 +25,7 @@ export function AppErrorToast() {
 
   return (
     <div className="pointer-events-none fixed right-4 top-4 z-50 max-w-sm">
-      <div className="rounded-md border-l-4 border-rag-red bg-white px-3 py-3 text-xs leading-5 text-foreground ring-1 ring-border">
+      <div className="menu-enter rounded-2xl border-l-4 border-rag-red bg-surface px-3 py-3 text-xs leading-5 text-foreground ring-1 ring-border">
         {dataError}
       </div>
     </div>

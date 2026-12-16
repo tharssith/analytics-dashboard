@@ -144,7 +144,7 @@ export function EditDataView() {
   }
 
   if (!ready) {
-    return <div className="min-h-screen bg-white" />;
+    return <div className="min-h-screen bg-background" />;
   }
 
   return (

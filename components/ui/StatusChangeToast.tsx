@@ -15,7 +15,7 @@ const ACCENT: Record<RagStatus | "neutral", string> = {
   green: "border-rag-green",
   amber: "border-rag-amber",
   red: "border-rag-red",
-  neutral: "border-navy",
+  neutral: "border-accent",
 };
 
 export function StatusChangeToast() {
@@ -57,7 +57,7 @@ export function StatusChangeToast() {
   return (
     <div className="pointer-events-none fixed right-4 bottom-20 z-50 max-w-sm xl:bottom-6">
       <div
-        className={`rounded-md border-l-4 bg-white px-3 py-3 text-xs leading-5 text-foreground ring-1 ring-border ${ACCENT[accent]}`}
+        className={`menu-enter rounded-2xl border-l-4 bg-surface px-3 py-3 text-xs leading-5 text-foreground ring-1 ring-border ${ACCENT[accent]}`}
       >
         {message}
       </div>
