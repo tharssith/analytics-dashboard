@@ -13,6 +13,7 @@ const PROTECTED_PREFIXES = [
   "/api/dataset",
   "/api/claims",
   "/api/upload-draft",
+  "/api/share",
 ];
 
 function isProtectedPath(pathname: string): boolean {

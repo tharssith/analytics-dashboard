@@ -15,6 +15,7 @@ import {
 import dynamic from "next/dynamic";
 import { Logo } from "@/components/brand/Logo";
 import { LogoutButton } from "@/components/filters/LogoutButton";
+import { ShareButton } from "@/components/report/ShareButton";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 const ExportMenu = dynamic(
@@ -115,6 +116,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <ThemeToggle />
+            <ShareButton />
             <ExportMenu />
             <LogoutButton />
           </div>
