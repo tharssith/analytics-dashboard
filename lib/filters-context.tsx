@@ -32,6 +32,29 @@ import {
 } from "./dataset";
 import { registerFlusher } from "./persist-queue";
 
+const LEGACY_DATASET_KEY = "northstar-active-dataset";
+
+function datasetKey(userId: string) {
+  return `cairn-dataset:${userId}`;
+}
+
+function readLocalDataset(userId: string): StoredDataset | null {
+  if (typeof window === "undefined" || !userId) return null;
+  try {
+    const raw = window.localStorage.getItem(datasetKey(userId));
+    if (!raw) return null;
+    return JSON.parse(raw) as StoredDataset;
+  } catch {
+    return null;
+  }
+}
+
+function clearLocalDataset(userId: string) {
+  if (typeof window === "undefined" || !userId) return;
+  window.localStorage.removeItem(LEGACY_DATASET_KEY);
+  window.localStorage.removeItem(datasetKey(userId));
+}
+
 export type KpiStatusChange = {
   label: string;
   status: RagStatus | "neutral";
@@ -141,15 +164,29 @@ export function FiltersProvider({
   }, []);
 
   useEffect(() => {
+    const local = readLocalDataset(userId);
     void fetch("/api/dataset")
       .then((response) => response.json())
-      .then((payload: { dataset?: StoredDataset | null }) => {
+      .then((payload: { dataset?: StoredDataset | null; error?: string }) => {
         if (payload.dataset) {
           commitDataset(payload.dataset);
+          clearLocalDataset(userId);
           return;
         }
-        if ((payload as { error?: string }).error) return;
-        commitDataset(null);
+        if (payload.error) return;
+        if (local) {
+          commitDataset(local);
+          void fetch("/api/dataset", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ dataset: local }),
+            keepalive: true,
+          })
+            .then((response) => {
+              if (response.ok) clearLocalDataset(userId);
+            })
+            .catch(() => undefined);
+        }
       })
       .catch(() => undefined);
   }, [commitDataset, initialDataset, userId]);

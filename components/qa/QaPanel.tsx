@@ -1,22 +1,41 @@
 "use client";
 
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useState, type FormEvent, type KeyboardEvent } from "react";
 import { ChevronDown, ChevronUp, MessageSquare, Send } from "lucide-react";
 import { useFilters } from "@/lib/filters-context";
-
-type Message = {
-  role: "user" | "assistant";
-  text: string;
-  basedOn?: string;
-};
+import type { QaChatMessage } from "@/lib/qa-messages";
 
 export function QaPanel({ configured }: { configured: boolean }) {
   const { filters, dateRangeLabel, departmentLabel } = useFilters();
   const [question, setQuestion] = useState("");
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<QaChatMessage[]>([]);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetch("/api/qa-history")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: { messages?: QaChatMessage[] } | null) => {
+        if (cancelled || !payload?.messages) return;
+        setMessages(payload.messages);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  function persist(next: QaChatMessage[]) {
+    setMessages(next);
+    void fetch("/api/qa-history", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: next }),
+      keepalive: true,
+    }).catch(() => undefined);
+  }
 
   const basedOn = `Based on: ${dateRangeLabel} · ${departmentLabel}`;
 
@@ -26,7 +45,8 @@ export function QaPanel({ configured }: { configured: boolean }) {
 
     setError(null);
     setQuestion("");
-    setMessages((current) => [...current, { role: "user", text: trimmed }]);
+    const withUser: QaChatMessage[] = [...messages, { role: "user", text: trimmed }];
+    persist(withUser);
     setPending(true);
     if (!mobileOpen) setMobileOpen(true);
 
@@ -51,8 +71,8 @@ export function QaPanel({ configured }: { configured: boolean }) {
         throw new Error(payload.error ?? "The assistant could not answer.");
       }
 
-      setMessages((current) => [
-        ...current,
+      persist([
+        ...withUser,
         {
           role: "assistant",
           text: payload.answer ?? "",

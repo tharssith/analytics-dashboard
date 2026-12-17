@@ -7,6 +7,7 @@ const PROTECTED_PREFIXES = [
   "/upload",
   "/api/records",
   "/api/qa",
+  "/api/qa-history",
   "/api/map-columns",
   "/api/fix-values",
   "/api/detect-dataset",

@@ -61,6 +61,7 @@ Each signed-in user has isolated data. Logout does not wipe it.
 - `dataset_claims` — saved claims for contradiction watch
 - `user_upload_drafts` — unfinished spreadsheet work
 - `shared_briefs` — view-only results links (`/r/[token]`)
+- `user_qa_threads` — Ask the data chat, per account
 
 Delete is explicit: **Upload → Delete saved data**.
 
