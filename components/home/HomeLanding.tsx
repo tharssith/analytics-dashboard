@@ -102,7 +102,7 @@ export function HomeLanding() {
             <Link href="/login" className="btn-press btn-secondary min-h-11 px-5 text-sm">
               Sign in
             </Link>
-            <span className="text-xs text-muted">CSV / Excel · Neon-backed · no warehouse required</span>
+            <span className="text-xs text-muted">CSV / Excel · Neon database · no warehouse required</span>
           </div>
         </section>
 
@@ -214,7 +214,7 @@ export function HomeLanding() {
             </div>
             <p className="mt-8 max-w-2xl text-sm leading-6 text-muted">
               Built for operators and analysts who cannot take a dashboard on faith. Stack:
-              Next.js, Neon Postgres, and an optional Grok panel that answers only from the
+              Next.js, a Neon database, and an optional Grok panel that answers only from the
               filtered rows in front of you.
             </p>
           </div>

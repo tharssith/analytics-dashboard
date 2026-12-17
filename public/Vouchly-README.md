@@ -44,7 +44,7 @@ Vouchly is a full-stack product for that moment. Upload workforce, sales, financ
 | App | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4 |
 | Charts | Recharts |
 | Auth | Neon Auth (Better Auth) |
-| Database | Neon (Lakebase Postgres), `@neondatabase/serverless` |
+| Database | Neon database (Postgres), `@neondatabase/serverless` |
 | AI | Optional xAI Grok panel — answers only from the filtered rows in front of you |
 | Files | Papa Parse, SheetJS |
 | Export | jsPDF, PptxGenJS, html2canvas |
@@ -60,6 +60,7 @@ Each signed-in user has isolated data. Logout does not wipe it.
 - `user_datasets` — uploaded CSV / Excel
 - `dataset_claims` — saved claims for contradiction watch
 - `user_upload_drafts` — unfinished spreadsheet work
+- `shared_briefs` — view-only results links (`/r/[token]`)
 
 Delete is explicit: **Upload → Delete saved data**.
 

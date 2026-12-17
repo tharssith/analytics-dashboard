@@ -32,12 +32,6 @@ import {
 } from "./dataset";
 import { registerFlusher } from "./persist-queue";
 
-const LEGACY_DATASET_KEY = "northstar-active-dataset";
-
-function datasetKey(userId: string) {
-  return `cairn-dataset:${userId}`;
-}
-
 export type KpiStatusChange = {
   label: string;
   status: RagStatus | "neutral";
@@ -75,27 +69,6 @@ type FiltersContextValue = {
   dateRangeLabel: string;
   departmentLabel: string;
 };
-
-function readLocalDataset(userId: string): StoredDataset | null {
-  if (typeof window === "undefined" || !userId) return null;
-  try {
-    const raw = window.localStorage.getItem(datasetKey(userId));
-    if (!raw) return null;
-    return JSON.parse(raw) as StoredDataset;
-  } catch {
-    return null;
-  }
-}
-
-function writeLocalDataset(userId: string, dataset: StoredDataset | null) {
-  if (typeof window === "undefined" || !userId) return;
-  window.localStorage.removeItem(LEGACY_DATASET_KEY);
-  if (!dataset) {
-    window.localStorage.removeItem(datasetKey(userId));
-    return;
-  }
-  window.localStorage.setItem(datasetKey(userId), JSON.stringify(dataset));
-}
 
 const FiltersContext = createContext<FiltersContextValue | null>(null);
 
@@ -168,22 +141,15 @@ export function FiltersProvider({
   }, []);
 
   useEffect(() => {
-    writeLocalDataset(userId, initialDataset);
-    if (!initialDataset) {
-      const local = readLocalDataset(userId);
-      if (local) commitDataset(local);
-    }
     void fetch("/api/dataset")
       .then((response) => response.json())
       .then((payload: { dataset?: StoredDataset | null }) => {
         if (payload.dataset) {
           commitDataset(payload.dataset);
-          writeLocalDataset(userId, payload.dataset);
           return;
         }
         if ((payload as { error?: string }).error) return;
         commitDataset(null);
-        writeLocalDataset(userId, null);
       })
       .catch(() => undefined);
   }, [commitDataset, initialDataset, userId]);
@@ -329,7 +295,6 @@ export function FiltersProvider({
         rows: [],
       };
       commitDataset(hrDataset);
-      writeLocalDataset(userId, hrDataset);
       await fetch("/api/dataset", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -346,7 +311,6 @@ export function FiltersProvider({
 
   const replaceDataset = useCallback(async (next: StoredDataset) => {
     const previous = datasetRef.current;
-    writeLocalDataset(userId, next);
     commitDataset(next);
     const response = await fetch("/api/dataset", {
       method: "POST",
@@ -359,7 +323,6 @@ export function FiltersProvider({
       claimChecks?: unknown;
     };
     if (!response.ok) {
-      writeLocalDataset(userId, previous);
       commitDataset(previous);
       setDataError(payload.error ?? "Could not save dataset.");
       return false;
@@ -376,7 +339,6 @@ export function FiltersProvider({
       setDataError(payload.error ?? "Could not delete saved data.");
       return false;
     }
-    writeLocalDataset(userId, null);
     commitDataset(null);
     if (payload.records) {
       setSourceRecords(cloneRecords(payload.records));

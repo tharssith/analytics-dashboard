@@ -1,5 +1,7 @@
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 
+/** Neon database: pooled Postgres via DATABASE_URL (or DATABASE_URL_POOLED). */
+
 type Sql = NeonQueryFunction<false, false>;
 
 let sql: Sql | null = null;

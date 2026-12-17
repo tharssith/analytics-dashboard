@@ -67,7 +67,8 @@ export function ResultsView({ brief }: { brief: SharedBrief }) {
           {model.categoryLabel && model.categoryLabel !== "All" ? ` · ${model.categoryLabel}` : ""}
         </p>
         <p className="mt-1 text-xs text-muted">
-          Frozen {formatWhen(brief.createdAt)} CT. This page does not update if the file changes.
+          Frozen {formatWhen(brief.createdAt)} CT in the Neon database. This page
+          does not update if the file changes.
         </p>
 
         <p className="mt-5 text-base leading-7 text-foreground">{model.outcome.headline}</p>
