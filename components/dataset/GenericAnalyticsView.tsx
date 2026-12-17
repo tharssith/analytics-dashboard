@@ -1,7 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { currentHash, scrollToSection } from "@/lib/hash-section";
 import { KpiTile } from "@/components/monitor/KpiTile";
 import { Card } from "@/components/ui/Card";
 import { ChartSkeleton } from "@/components/ui/PageSkeleton";
@@ -37,6 +38,27 @@ export function GenericAnalyticsView({
   const generic = computeGenericAnalytics(rows, dataset);
   const [inspected, setInspected] = useState<string | "trend" | "breakdown" | null>(null);
   const key = filterKeyOf(filters);
+  const firstTileId = generic.tiles[0]?.id ?? null;
+  const firstTileRef = useRef(firstTileId);
+  firstTileRef.current = firstTileId;
+
+  useEffect(() => {
+    function applyHash() {
+      const id = currentHash("");
+      if (!id) return;
+      if (id === "diagnose") setInspected(firstTileRef.current);
+      if (id === "forecast") setInspected("trend");
+      if (id === "prove" || id === "monitor") setInspected(null);
+      scrollToSection(id);
+    }
+    applyHash();
+    window.addEventListener("hashchange", applyHash);
+    window.addEventListener("popstate", applyHash);
+    return () => {
+      window.removeEventListener("hashchange", applyHash);
+      window.removeEventListener("popstate", applyHash);
+    };
+  }, []);
   const metricFor = (id: string) =>
     genericMetricProvenance(rows, dataset.rows, dataset, id, key);
   const primary = dataset.metricFields[0] ?? generic.tiles[0]?.id ?? "";
@@ -48,7 +70,11 @@ export function GenericAnalyticsView({
 
   return (
     <>
-      <div className="grid grid-cols-12 gap-4">
+      <div id="monitor" className="scroll-mt-24">
+        <h2 className="mb-3 text-xs font-medium uppercase tracking-[0.14em] text-muted">
+          Monitor
+        </h2>
+        <div id="diagnose" className="scroll-mt-24 grid grid-cols-12 gap-4">
         {generic.tiles.map((tile) => {
           const isOpen = inspected === tile.id;
           return (
@@ -67,8 +93,13 @@ export function GenericAnalyticsView({
             </Card>
           );
         })}
+        </div>
       </div>
-      <div className="mt-6 grid grid-cols-12 gap-4">
+      <div id="forecast" className="mt-6 scroll-mt-24">
+        <h2 className="mb-3 text-xs font-medium uppercase tracking-[0.14em] text-muted">
+          Forecast
+        </h2>
+        <div className="grid grid-cols-12 gap-4">
         <div className="col-span-12 lg:col-span-8">
           <GenericTrendChart
             title={generic.seriesLabel}
@@ -97,13 +128,19 @@ export function GenericAnalyticsView({
             </div>
           ) : null}
         </div>
+        </div>
       </div>
-      <div className="mt-6 grid grid-cols-12 gap-4">
+      <div id="prove" className="mt-6 scroll-mt-24">
+        <h2 className="mb-3 text-xs font-medium uppercase tracking-[0.14em] text-muted">
+          Prove
+        </h2>
+        <div className="grid grid-cols-12 gap-4">
         <div className="col-span-12 lg:col-span-8">
-          {inspected ? null : <SecondOpinionCard provenance={chartProvenance} />}
+          <SecondOpinionCard provenance={chartProvenance} />
         </div>
         <div className="col-span-12 lg:col-span-4">
           <ContradictionWatchCard />
+        </div>
         </div>
       </div>
       <p className="mt-4 text-xs text-muted">

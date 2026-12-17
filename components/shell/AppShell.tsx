@@ -17,6 +17,7 @@ import { Logo } from "@/components/brand/Logo";
 import { LogoutButton } from "@/components/filters/LogoutButton";
 import { ShareButton } from "@/components/report/ShareButton";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { goToDashboardSection } from "@/lib/hash-section";
 
 const ExportMenu = dynamic(
   () => import("@/components/report/ExportMenu").then((mod) => ({ default: mod.ExportMenu })),
@@ -44,7 +45,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const sync = () => setHash(window.location.hash.replace("#", "") || "monitor");
     sync();
     window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
+    window.addEventListener("popstate", sync);
+    return () => {
+      window.removeEventListener("hashchange", sync);
+      window.removeEventListener("popstate", sync);
+    };
   }, [pathname]);
 
   function isActive(item: (typeof NAV)[number]) {
@@ -174,7 +179,14 @@ function SideNav({
             ref={(node) => {
               itemRefs.current[index] = node;
             }}
-            onClick={() => onNavigate(item)}
+            onClick={(event) => {
+              onNavigate(item);
+              if (!item.hash) return;
+              if (pathname === "/dashboard") {
+                event.preventDefault();
+                goToDashboardSection(item.hash);
+              }
+            }}
             className={`btn-press relative z-10 flex items-center gap-3 rounded-[10px] px-3 py-3 text-sm font-medium ${
               active ? "text-active-text" : "text-muted hover:text-foreground"
             }`}

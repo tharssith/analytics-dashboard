@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Pencil, Upload } from "lucide-react";
 import { FilterBar, toolbarButtonClass } from "@/components/filters/FilterBar";
@@ -23,6 +23,7 @@ import { diagnoseKpi } from "@/lib/diagnose";
 import { useFilters } from "@/lib/filters-context";
 import { computeKpis } from "@/lib/kpis";
 import type { KpiId } from "@/lib/types";
+import { currentHash, scrollToSection } from "@/lib/hash-section";
 import { filterKeyOf, hrKpiProvenance } from "@/lib/provenance";
 
 const ForecastChart = dynamic(
@@ -85,20 +86,41 @@ function DashboardBody({ qaConfigured }: { qaConfigured: boolean }) {
   const key = filterKeyOf(filters);
   const stagger = true;
 
-  useEffect(() => {
-    const id = window.location.hash.replace("#", "");
-    if (!id) return;
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, []);
-
   const kpis = useMemo(() => computeKpis(deferredRecords), [deferredRecords]);
   const diagnoses = useMemo(() => {
     const next: Partial<Record<KpiId, ReturnType<typeof diagnoseKpi>>> = {};
     for (const tile of kpis.tiles) {
-      if (tile.expandable) next[tile.id as KpiId] = diagnoseKpi(tile.id as KpiId, deferredRecords);
+      next[tile.id as KpiId] = diagnoseKpi(tile.id as KpiId, deferredRecords);
     }
     return next;
   }, [kpis.tiles, deferredRecords]);
+  const tilesRef = useRef(kpis.tiles);
+  tilesRef.current = kpis.tiles;
+
+  useEffect(() => {
+    if (loading) return;
+    function applyHash() {
+      const id = currentHash("");
+      if (!id) return;
+      const tiles = tilesRef.current;
+      if (id === "diagnose") {
+        const focus =
+          tiles.find((tile) => tile.status !== "green" && tile.status !== "neutral") ??
+          tiles[0];
+        if (focus) setExpanded(focus.id as KpiId);
+      }
+      if (id === "forecast") setExpanded("forecast");
+      if (id === "monitor") setExpanded(null);
+      scrollToSection(id);
+    }
+    applyHash();
+    window.addEventListener("hashchange", applyHash);
+    window.addEventListener("popstate", applyHash);
+    return () => {
+      window.removeEventListener("hashchange", applyHash);
+      window.removeEventListener("popstate", applyHash);
+    };
+  }, [loading, isHrDashboard, dataset]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-x-hidden bg-background xl:flex-row">
@@ -152,7 +174,11 @@ function DashboardBody({ qaConfigured }: { qaConfigured: boolean }) {
           <GenericAnalyticsView dataset={dataset} rows={genericRows} />
         ) : (
           <>
-            <div id="monitor" className="scroll-mt-20 grid grid-cols-12 gap-4">
+            <div id="monitor" className="scroll-mt-24">
+              <h2 className="mb-3 text-xs font-medium uppercase tracking-[0.14em] text-muted">
+                Monitor
+              </h2>
+              <div id="diagnose" className="scroll-mt-24 grid grid-cols-12 gap-4">
               {kpis.tiles.map((tile, index) => {
                 const isOpen = expanded === tile.id;
                 const model = isOpen ? diagnoses[tile.id as KpiId] ?? null : null;
@@ -185,16 +211,21 @@ function DashboardBody({ qaConfigured }: { qaConfigured: boolean }) {
                         )
                       }
                     />
-                    <div id={tile.id === kpis.tiles[0]?.id ? "diagnose" : undefined} className="scroll-mt-20">
+                    <div>
                       <ProvenancePanel open={isOpen} provenance={provenance} />
                       <DiagnosePanel open={isOpen} model={model} />
                     </div>
                   </Card>
                 );
               })}
+              </div>
             </div>
 
-            <div id="forecast" className="cv-auto mt-6 scroll-mt-20 grid grid-cols-12 gap-4">
+            <div id="forecast" className="mt-6 scroll-mt-24">
+              <h2 className="mb-3 text-xs font-medium uppercase tracking-[0.14em] text-muted">
+                Forecast
+              </h2>
+              <div className="grid grid-cols-12 gap-4">
               <div className="col-span-12 lg:col-span-8">
                 <ForecastChart
                   series={kpis.series}
@@ -215,9 +246,14 @@ function DashboardBody({ qaConfigured }: { qaConfigured: boolean }) {
               <div className="col-span-12 lg:col-span-4">
                 <WhatIfSlider latest={kpis.latest} />
               </div>
+              </div>
             </div>
 
-            <div id="prove" className="cv-auto mt-6 scroll-mt-20 grid grid-cols-12 gap-4">
+            <div id="prove" className="mt-6 scroll-mt-24">
+              <h2 className="mb-3 text-xs font-medium uppercase tracking-[0.14em] text-muted">
+                Prove
+              </h2>
+              <div className="grid grid-cols-12 gap-4">
               <div className="col-span-12 lg:col-span-8">
                 <SecondOpinionCard
                   provenance={hrKpiProvenance(
@@ -230,6 +266,7 @@ function DashboardBody({ qaConfigured }: { qaConfigured: boolean }) {
               </div>
               <div className="col-span-12 lg:col-span-4">
                 <ContradictionWatchCard />
+              </div>
               </div>
             </div>
           </>
